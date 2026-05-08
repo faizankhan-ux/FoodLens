@@ -1,21 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { QRCodeSVG } from 'qrcode.react';
 import { 
-  Home, 
-  Search, 
-  Bell, 
-  User, 
+  Recycle, 
+  Trash2, 
+  Leaf, 
+  Sprout, 
   MessageSquare, 
   Clock, 
   Plus, 
-  Leaf,
-  Flag,
   Activity,
-  Heart,
   FileText,
   Truck,
-  PhoneCall,
   Star,
   CheckCircle,
   MapPin,
@@ -41,13 +36,20 @@ import {
   Construction,
   LogOut,
   List,
-  Recycle,
-  Trash2,
-  Scale,
-  TrendingDown,
   Box,
-  BarChart3
+  TrendingDown,
+  BarChart3,
+  Scale,
+  ArrowRight,
+  Menu,
+  User,
+  Search,
+  Flag,
+  Home,
+  Heart,
+  PhoneCall
 } from 'lucide-react';
+import { supabase } from '../lib/supabase';
 import { Timeline } from './ui/modern-timeline';
 import FileUpload from './ui/file-upload';
 import { Alert, AlertIcon, AlertTitle } from './ui/alert-1';
@@ -55,6 +57,9 @@ import { RiNotificationFill } from '@remixicon/react';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
 import { Label } from './ui/label';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
 import {
   Select,
   SelectContent,
@@ -131,17 +136,47 @@ const Button = ({ children, onClick, variant = 'primary', className = '', disabl
   );
 };
 
+// Leaflet Icon Helper
+const getMarkerIcon = (severity: string) => {
+  const color = severity === 'Critical' ? '#f43f5e' : 
+                severity === 'High' ? '#f97316' :
+                severity === 'Medium' ? '#f59e0b' : '#10b981';
+  
+  return L.divIcon({
+    className: 'custom-div-icon',
+    html: `<div style="background-color: ${color}; width: 14px; height: 14px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.2); position: relative;">
+            <div style="background-color: ${color}; width: 100%; height: 100%; border-radius: 50%; animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite; position: absolute; opacity: 0.75; top: 0; left: 0;"></div>
+          </div>`,
+    iconSize: [14, 14],
+    iconAnchor: [7, 7]
+  });
+};
+
+const userLocationIcon = L.divIcon({
+  className: 'user-location-icon',
+  html: `<div style="background-color: #3b82f6; width: 16px; height: 16px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 15px rgba(59,130,246,0.5); position: relative;">
+          <div style="background-color: #3b82f6; width: 100%; height: 100%; border-radius: 50%; animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite; position: absolute; opacity: 0.5; top: 0; left: 0;"></div>
+        </div>`,
+  iconSize: [16, 16],
+  iconAnchor: [8, 8]
+});
+
+function RecenterMap({ coords }: { coords: [number, number] | null }) {
+  const map = useMap();
+  useEffect(() => {
+    if (coords) {
+      map.setView(coords, map.getZoom());
+    }
+  }, [coords, map]);
+  return null;
+}
+
+
 // --- Main Application ---
 export function Dashboard() {
   const [activeTab, setActiveTab] = useState<'dashboard' | 'classifier' | 'redistribution' | 'marketplace' | 'heatmap' | 'profile' | 'settings'>('dashboard');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [userProfile, setUserProfile] = useState<UserProfile | null>({
-    id: 'RL-8821',
-    name: 'Eco Restaurant Group',
-    organization: 'Main Central Branch',
-    category: 'Commercial Kitchen',
-    phone: '+38 (093) 23 45 678',
-  });
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [sustainabilityOverview, setSustainabilityOverview] = useState({
     wasteTypes: ['Organic', 'Plastic', 'Glass'],
     activePartners: ['NGO FoodBank', 'City Recyclers'],
@@ -174,9 +209,12 @@ export function Dashboard() {
       image: 'https://images.unsplash.com/photo-1595273670150-db0a3bf44243?w=150&h=150&fit=crop'
     },
   ]);
-  const [analyzedRecords, setAnalyzedRecords] = useState([
-    { id: '1', date: 'May 08, 2026', type: 'Material Analysis', findings: '98% PET Purity (Recyclable)', status: 'Classified' },
+  const [activityFeed, setActivityFeed] = useState<any[]>([
+    { text: 'PET plastic listing matched with dealer.', time: '2m', color: 'text-emerald-500' },
+    { text: 'NGO requested bakery food pickup.', time: '8m', color: 'text-blue-500' },
+    { text: 'E-waste pickup scheduled in Bangalore.', time: '14m', color: 'text-amber-500' },
   ]);
+  const [analyzedRecords, setAnalyzedRecords] = useState<any[]>([]);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [batches, setBatches] = useState<WasteBatch[]>([
     { id: '1', material: 'Organic Compost', weight: '25kg', pickupTime: '08:00 AM', status: 'collected' },
@@ -195,6 +233,361 @@ export function Dashboard() {
   ]);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [reportSuccess, setReportSuccess] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+   const [marketplaceListings, setMarketplaceListings] = useState<any[]>([]);
+   const [wasteReports, setWasteReports] = useState<any[]>([]);
+   const [foodListings, setFoodListings] = useState<any[]>([]);
+   const [isMarketplaceModalOpen, setIsMarketplaceModalOpen] = useState(false);
+   const [marketplaceForm, setMarketplaceForm] = useState({
+     title: '',
+     description: '',
+     material_type: 'Plastic Scrap',
+     category: 'Recyclables',
+     quantity: '',
+     price: '',
+     image: null as File | null
+   });
+   const [isSubmitting, setIsSubmitting] = useState(false);
+   const [marketplaceTab, setMarketplaceTab] = useState('All');
+   const [reportForm, setReportForm] = useState({
+     type: 'Plastic Waste',
+     location_name: '',
+     severity: 'Medium',
+     description: '',
+     image: null as File | null,
+     latitude: null as number | null,
+     longitude: null as number | null
+   });
+   const [isReporting, setIsReporting] = useState(false);
+   const [userCoords, setUserCoords] = useState<[number, number] | null>(null);
+   const [isLocating, setIsLocating] = useState(false);
+
+
+  useEffect(() => {
+    const initData = async () => {
+      setIsLoading(true);
+      await Promise.all([
+        fetchProfile(),
+        fetchWasteUploads(),
+        fetchFoodListings(),
+        fetchMarketplaceListings(),
+        fetchWasteReports()
+      ]);
+      setIsLoading(false);
+    };
+    initData();
+
+    // Set up Realtime Subscriptions
+    const marketplaceSubscription = supabase
+      .channel('marketplace_changes')
+      .on('postgres_changes', { event: 'INSERT', table: 'marketplace_listings' }, (payload) => {
+        fetchMarketplaceListings();
+        setActivityFeed(prev => [{
+          text: `New ${payload.new.material_type} listing added.`,
+          time: 'Now',
+          color: 'text-emerald-500'
+        }, ...prev.slice(0, 4)]);
+      })
+      .on('postgres_changes', { event: 'UPDATE', table: 'marketplace_listings' }, (payload) => {
+        fetchMarketplaceListings();
+        if (payload.new.status === 'Matched') {
+           setActivityFeed(prev => [{
+             text: `${payload.new.material_type} listing matched with dealer.`,
+             time: 'Now',
+             color: 'text-blue-500'
+           }, ...prev.slice(0, 4)]);
+        }
+      })
+      .subscribe();
+
+    const wasteSubscription = supabase
+      .channel('waste_changes')
+      .on('postgres_changes', { event: 'INSERT', table: 'waste_reports' }, (payload) => {
+        fetchWasteReports();
+        setActivityFeed(prev => [{
+          text: `${payload.new.severity} alert: ${payload.new.type} reported in ${payload.new.location_name || 'Nearby Area'}.`,
+          time: 'Now',
+          color: payload.new.severity === 'Critical' ? 'text-rose-600' : 
+                 payload.new.severity === 'High' ? 'text-orange-500' : 'text-amber-500'
+        }, ...prev.slice(0, 4)]);
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(marketplaceSubscription);
+      supabase.removeChannel(wasteSubscription);
+    };
+  }, []);
+
+  const fetchProfile = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single();
+
+      if (data) {
+        setUserProfile({
+          id: user.id.slice(0, 8),
+          name: data.full_name || user.email?.split('@')[0] || 'User',
+          organization: data.organization_name || 'Individual',
+          category: data.role || 'Member',
+          phone: data.phone || 'N/A'
+        });
+      } else {
+        // Create profile if it doesn't exist
+        const newProfile = {
+          id: user.id,
+          full_name: user.email?.split('@')[0],
+          role: 'user',
+          updated_at: new Date().toISOString()
+        };
+        await supabase.from('profiles').insert([newProfile]);
+        setUserProfile({
+          id: user.id.slice(0, 8),
+          name: newProfile.full_name || 'User',
+          organization: 'Individual',
+          category: 'Member',
+          phone: 'N/A'
+        });
+      }
+    }
+  };
+
+  const fetchWasteUploads = async () => {
+    const { data, error } = await supabase
+      .from('waste_uploads')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (data) {
+      setAnalyzedRecords(data.map(r => ({
+        id: r.id,
+        date: new Date(r.created_at).toLocaleDateString(),
+        type: 'Material Analysis',
+        findings: `${r.material_type} (${Math.round(r.confidence_score * 100)}% Purity)`,
+        status: r.status === 'classified' ? 'Classified' : 'Pending'
+      })));
+
+      setBatches(data.filter(r => r.status === 'pending').map(r => ({
+        id: r.id,
+        material: r.material_type || 'Mixed Waste',
+        weight: 'TBD',
+        pickupTime: 'Not Scheduled',
+        status: 'pending'
+      })));
+    }
+  };
+
+  const fetchFoodListings = async () => {
+    const { data, error } = await supabase
+      .from('food_listings')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (data) {
+      setFoodListings(data);
+      setImpactRecords(data.map(r => ({
+        id: r.id,
+        date: new Date(r.created_at).toLocaleDateString(),
+        partner: r.consumer_id || 'Pending Pickup',
+        items: r.food_type || r.title,
+        impactScore: r.quantity,
+        documentation: r.status
+      })));
+    }
+  };
+
+  const fetchMarketplaceListings = async () => {
+    const { data, error } = await supabase
+      .from('marketplace_listings')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (data) {
+      setMarketplaceListings(data);
+    }
+  };
+
+  const handleCreateListing = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
+
+      let imageUrl = '';
+      if (marketplaceForm.image) {
+        const fileExt = marketplaceForm.image.name.split('.').pop();
+        const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+        const { data: uploadData, error: uploadError } = await supabase.storage
+          .from('marketplace-assets')
+          .upload(fileName, marketplaceForm.image);
+
+        if (uploadError) throw uploadError;
+        imageUrl = supabase.storage.from('marketplace-assets').getPublicUrl(fileName).data.publicUrl;
+      }
+
+      const { error } = await supabase.from('marketplace_listings').insert([{
+        seller_id: user.id,
+        title: marketplaceForm.title,
+        description: marketplaceForm.description,
+        category: marketplaceForm.category,
+        material_type: marketplaceForm.material_type,
+        quantity: marketplaceForm.quantity,
+        estimated_price: parseFloat(marketplaceForm.price) || 0,
+        image_url: imageUrl,
+        status: 'Available'
+      }]);
+
+      if (error) throw error;
+
+      setIsMarketplaceModalOpen(false);
+      setMarketplaceForm({
+        title: '',
+        description: '',
+        material_type: 'Plastic Scrap',
+        category: 'Recyclables',
+        quantity: '',
+        price: '',
+        image: null
+      });
+      addNotification("Marketplace listing created successfully!");
+    } catch (error: any) {
+      console.error("Marketplace Error:", error);
+      alert(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const fetchWasteReports = async () => {
+    const { data, error } = await supabase
+      .from('waste_reports')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (data) {
+      setWasteReports(data);
+    }
+  };
+
+  const handleReportWaste = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsReporting(true);
+    
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
+
+      let imageUrl = '';
+      if (reportForm.image) {
+        const fileExt = reportForm.image.name.split('.').pop();
+        const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+        const { data: uploadData, error: uploadError } = await supabase.storage
+          .from('report-images')
+          .upload(fileName, reportForm.image);
+
+        if (uploadError) throw uploadError;
+        imageUrl = supabase.storage.from('report-images').getPublicUrl(fileName).data.publicUrl;
+      }
+
+      // If lat/lng not provided, use randomized nearby coordinates for the "heatmap" effect in Hubli
+      const lat = reportForm.latitude || (Math.random() * 0.05 + 15.34); 
+      const lng = reportForm.longitude || (Math.random() * 0.05 + 75.10);
+
+      const { error } = await supabase.from('waste_reports').insert([{
+        reporter_id: user.id,
+        type: reportForm.type,
+        location_name: reportForm.location_name,
+        latitude: lat,
+        longitude: lng,
+        description: reportForm.description,
+        image_url: imageUrl,
+        severity: reportForm.severity,
+        status: 'Reported'
+      }]);
+
+      if (error) throw error;
+
+      setReportSuccess(true);
+      addNotification("Waste report submitted successfully.");
+      setReportForm({
+        type: 'Plastic Waste',
+        location_name: '',
+        severity: 'Medium',
+        description: '',
+        image: null,
+        latitude: null,
+        longitude: null
+      });
+    } catch (error: any) {
+      console.error("Reporting Error:", error);
+      alert(error.message);
+    } finally {
+      setIsReporting(false);
+    }
+  };
+
+  const detectUserLocation = (updateForm = false) => {
+    if (isLocating) return;
+    
+    setIsLocating(true);
+    addNotification("Fetching current location...");
+
+    if (!navigator.geolocation) {
+      addNotification("Geolocation is not supported by your browser.");
+      setIsLocating(false);
+      return;
+    }
+
+    const options = {
+      enableHighAccuracy: true,
+      timeout: 10000,
+      maximumAge: 0
+    };
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        setUserCoords([latitude, longitude]);
+        setIsLocating(false);
+        addNotification("Current location detected successfully.");
+        
+        if (updateForm) {
+          setReportForm(prev => ({
+            ...prev,
+            latitude,
+            longitude
+          }));
+        }
+      },
+      (error) => {
+        let msg = "Location detection failed.";
+        switch (error.code) {
+          case error.PERMISSION_DENIED:
+            msg = "Location access denied. Please enable GPS.";
+            break;
+          case error.POSITION_UNAVAILABLE:
+            msg = "Location information is unavailable.";
+            break;
+          case error.TIMEOUT:
+            msg = "Location request timed out.";
+            break;
+        }
+        addNotification(msg);
+        setIsLocating(false);
+      },
+      options
+    );
+  };
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+  };
 
   const addNotification = (message: string) => {
     const id = Math.random().toString(36).substr(2, 9);
@@ -242,6 +635,22 @@ export function Dashboard() {
 
   const collectedCount = batches.filter(m => m.status === 'collected').length;
   const collectionRate = batches.length > 0 ? Math.round((collectedCount / batches.length) * 100) : 0;
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-white flex flex-col items-center justify-center space-y-8">
+        <motion.div 
+          animate={{ rotate: 360 }}
+          transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
+          className="w-16 h-16 border-4 border-emerald-500 border-t-transparent rounded-full"
+        />
+        <div className="text-center px-6">
+          <h2 className="text-2xl font-black tracking-tighter">Initializing Binify Dashboard</h2>
+          <p className="text-gray-400 font-bold uppercase tracking-widest text-[10px] mt-2">Loading intelligent waste engine...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#FDFDFD] text-[#1A1A1A] font-sans selection:bg-black/5 flex">
@@ -321,7 +730,7 @@ export function Dashboard() {
               )}
               {!isSidebarCollapsed && (
                 <button 
-                  onClick={() => setUserProfile(null)}
+                  onClick={handleLogout}
                   className="p-2 text-gray-400 hover:text-rose-500 transition-colors"
                   title="Log Out"
                 >
@@ -470,7 +879,7 @@ export function Dashboard() {
 
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                        <div className="lg:col-span-12">
-                          <FileUpload />
+                          <FileUpload onSuccess={fetchWasteUploads} />
                        </div>
 
                        <div className="lg:col-span-12 space-y-4">
@@ -590,10 +999,16 @@ export function Dashboard() {
                          <p className="text-xl text-gray-400 font-medium tracking-tight">Buy, sell, redistribute, and exchange recyclable and reusable materials through AI-powered matching.</p>
                       </div>
                       <div className="flex gap-3">
-                         <Button className="rounded-2xl bg-black px-6 py-6 font-black uppercase tracking-widest text-[10px]">Create Listing</Button>
+                         <Button 
+                           onClick={() => setIsMarketplaceModalOpen(true)}
+                           className="rounded-2xl bg-black px-6 py-6 font-black uppercase tracking-widest text-[10px]"
+                         >
+                           Create Listing
+                         </Button>
                          <Button variant="outline" className="rounded-2xl border-gray-100 px-6 py-6 font-black uppercase tracking-widest text-[10px]">My Orders</Button>
                       </div>
                     </header>
+
 
                     {/* Live Marketplace Activity Panel */}
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -606,7 +1021,7 @@ export function Dashboard() {
                              <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
                                 <div>
                                    <p className="text-[10px] font-black text-white/40 uppercase tracking-widest mb-2">Active Listings</p>
-                                   <h4 className="text-3xl font-black">412</h4>
+                                   <h4 className="text-3xl font-black">{marketplaceListings?.length || 0}</h4>
                                 </div>
                                 <div>
                                    <p className="text-[10px] font-black text-white/40 uppercase tracking-widest mb-2">Ongoing Pickups</p>
@@ -641,16 +1056,12 @@ export function Dashboard() {
                        <Card className="p-8 border-gray-100 flex flex-col justify-between">
                           <h4 className="text-xs font-black uppercase tracking-widest text-gray-400 mb-6">Recent Matching Feed</h4>
                           <div className="space-y-6">
-                             {[
-                                { text: 'PET plastic listing matched with dealer.', time: '2m', color: 'text-emerald-500' },
-                                { text: 'NGO requested bakery food pickup.', time: '8m', color: 'text-blue-500' },
-                                { text: 'E-waste pickup scheduled in Bangalore.', time: '14m', color: 'text-amber-500' },
-                             ].map((feed, i) => (
+                             {activityFeed.map((feed, i) => (
                                 <div key={i} className="flex gap-4 items-start">
                                    <div className={`mt-1.5 h-1.5 w-1.5 rounded-full ${feed.color.replace('text-', 'bg-')}`} />
                                    <div className="flex-1">
                                       <p className="text-sm font-bold leading-tight text-black">{feed.text}</p>
-                                      <span className="text-[10px] font-black text-gray-300 uppercase tracking-widest">{feed.time} ago</span>
+                                      <span className="text-[10px] font-black text-gray-300 uppercase tracking-widest">{feed.time}{feed.time === 'Now' ? '' : ' ago'}</span>
                                    </div>
                                 </div>
                              ))}
@@ -664,7 +1075,11 @@ export function Dashboard() {
                        <div className="flex items-center justify-between border-b border-gray-50 pb-4">
                           <div className="flex gap-8">
                              {['All', 'Recyclables', 'Food', 'Reusable Items', 'E-Waste'].map((tab, i) => (
-                                <button key={i} className={`text-[10px] font-black uppercase tracking-widest pb-4 border-b-2 transition-all ${i === 0 ? 'border-black text-black' : 'border-transparent text-gray-300 hover:text-gray-500'}`}>
+                                <button 
+                                  key={i} 
+                                  onClick={() => setMarketplaceTab(tab)}
+                                  className={`text-[10px] font-black uppercase tracking-widest pb-4 border-b-2 transition-all ${marketplaceTab === tab ? 'border-black text-black' : 'border-transparent text-gray-300 hover:text-gray-500'}`}
+                                >
                                    {tab}
                                 </button>
                              ))}
@@ -674,112 +1089,63 @@ export function Dashboard() {
                           </div>
                        </div>
 
-                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                          {/* PET Plastic Scrap */}
-                          <Card className="overflow-hidden group hover:shadow-2xl transition-all duration-500 border-none bg-gray-50/50">
-                             <div className="h-48 overflow-hidden relative">
-                                <img src="https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?w=500&q=80" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="PET Plastic" />
-                                <Badge className="absolute top-4 left-4 bg-white/90 backdrop-blur-md text-emerald-600 border-none font-black text-[9px] uppercase tracking-widest">Recyclable</Badge>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 dynamic-listings">
+                           {marketplaceListings?.filter(l => 
+                              marketplaceTab === 'All' ? true : 
+                              marketplaceTab === 'Food' ? l.category === 'Food Redistribution' :
+                              marketplaceTab === 'Reusable Items' ? l.category === 'Reusable Goods' :
+                              l.category === marketplaceTab
+                            ).length > 0 ? marketplaceListings.filter(l => 
+                              marketplaceTab === 'All' ? true : 
+                              marketplaceTab === 'Food' ? l.category === 'Food Redistribution' :
+                              marketplaceTab === 'Reusable Items' ? l.category === 'Reusable Goods' :
+                              l.category === marketplaceTab
+                            ).map((listing, i) => (
+                             <Card key={listing.id || i} className="overflow-hidden group hover:shadow-2xl transition-all duration-500 border-none bg-gray-50/50">
+                               <div className="h-48 overflow-hidden relative">
+                                  <img 
+                                    src={listing.image_url || "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?w=500&q=80"} 
+                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
+                                    alt={listing.title} 
+                                  />
+                                  <Badge className="absolute top-4 left-4 bg-white/90 backdrop-blur-md text-emerald-600 border-none font-black text-[9px] uppercase tracking-widest">
+                                    {listing.material_type || 'Recyclable'}
+                                  </Badge>
+                               </div>
+                               <div className="p-8">
+                                  <div className="flex justify-between items-start mb-4">
+                                     <div>
+                                        <h5 className="text-xl font-black tracking-tight mb-1">{listing.title}</h5>
+                                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Type: {listing.material_type}</p>
+                                     </div>
+                                     <div className="text-right">
+                                        <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Est. Value</p>
+                                        <p className="font-black text-lg">₹{listing.estimated_price || 'TBD'}</p>
+                                     </div>
+                                  </div>
+                                  <div className="space-y-3 mb-8">
+                                     <div className="flex justify-between text-xs font-bold">
+                                        <span className="text-gray-400">Quantity</span>
+                                        <span className="text-black">{listing.quantity}</span>
+                                     </div>
+                                     <div className="flex justify-between text-xs font-bold pt-3 border-t border-gray-100">
+                                        <span className="text-gray-400">Status</span>
+                                        <span className="text-emerald-500 flex items-center gap-1 uppercase text-[9px]">
+                                          <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> {listing.status || 'Available'}
+                                        </span>
+                                     </div>
+                                  </div>
+                                  <Button className="w-full bg-black text-white hover:bg-gray-900 rounded-xl font-black text-[10px] uppercase tracking-widest py-6">View Details</Button>
+                               </div>
+                             </Card>
+                           )) : (
+                             <div className="col-span-full py-20 text-center border-2 border-dashed border-gray-100 rounded-[32px] bg-gray-50/30">
+                               <Box size={48} className="mx-auto text-gray-200 mb-4" />
+                               <h4 className="text-xl font-black tracking-tighter">No Marketplace Listings Found</h4>
+                               <p className="text-gray-400 text-xs font-bold uppercase tracking-widest mt-2">Check back later for new material opportunities.</p>
                              </div>
-                             <div className="p-8">
-                                <div className="flex justify-between items-start mb-4">
-                                   <div>
-                                      <h5 className="text-xl font-black tracking-tight mb-1">PET Plastic Scrap</h5>
-                                      <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Seller: GreenTech Apartments</p>
-                                   </div>
-                                   <div className="text-right">
-                                      <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Est. Value</p>
-                                      <p className="font-black text-lg">₹4,800</p>
-                                   </div>
-                                </div>
-                                <div className="space-y-3 mb-8">
-                                   <div className="flex justify-between text-xs font-bold">
-                                      <span className="text-gray-400">Quantity</span>
-                                      <span className="text-black">120kg</span>
-                                   </div>
-                                   <div className="flex justify-between text-xs font-bold">
-                                      <span className="text-gray-400">Purity</span>
-                                      <span className="text-emerald-600">94.2%</span>
-                                   </div>
-                                   <div className="flex justify-between text-xs font-bold pt-3 border-t border-gray-100">
-                                      <span className="text-gray-400">Status</span>
-                                      <span className="text-emerald-500 flex items-center gap-1"><div className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Dealer Interested</span>
-                                   </div>
-                                </div>
-                                <Button className="w-full bg-black text-white hover:bg-gray-900 rounded-xl font-black text-[10px] uppercase tracking-widest py-6">View Deal</Button>
-                             </div>
-                          </Card>
-
-                          {/* Surplus Food Packs */}
-                          <Card className="overflow-hidden group hover:shadow-2xl transition-all duration-500 border-none bg-gray-50/50">
-                             <div className="h-48 overflow-hidden relative">
-                                <img src="https://images.unsplash.com/photo-1591336373305-64f7a04b6f24?w=500&q=80" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="Surplus Food" />
-                                <Badge className="absolute top-4 left-4 bg-rose-500 text-white border-none font-black text-[9px] uppercase tracking-widest">Urgent Redistribution</Badge>
-                             </div>
-                             <div className="p-8">
-                                <div className="flex justify-between items-start mb-4">
-                                   <div>
-                                      <h5 className="text-xl font-black tracking-tight mb-1">Surplus Food Packs</h5>
-                                      <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Source: City Hostel Mess</p>
-                                   </div>
-                                   <div className="text-right">
-                                      <p className="text-[10px] font-black text-rose-500 uppercase tracking-widest">Urgency</p>
-                                      <p className="font-black text-lg">High</p>
-                                   </div>
-                                </div>
-                                <div className="space-y-3 mb-8">
-                                   <div className="flex justify-between text-xs font-bold">
-                                      <span className="text-gray-400">Quantity</span>
-                                      <span className="text-black">85 Meal Packs</span>
-                                   </div>
-                                   <div className="flex justify-between text-xs font-bold">
-                                      <span className="text-gray-400">Expires in</span>
-                                      <span className="text-rose-500">55 mins</span>
-                                   </div>
-                                   <div className="flex justify-between text-xs font-bold pt-3 border-t border-gray-100">
-                                      <span className="text-gray-400">Status</span>
-                                      <span className="text-amber-500 flex items-center gap-1"><div className="w-1.5 h-1.5 rounded-full bg-amber-500" /> NGO Pickup Pending</span>
-                                   </div>
-                                </div>
-                                <Button className="w-full bg-black text-white hover:bg-gray-900 rounded-xl font-black text-[10px] uppercase tracking-widest py-6">Open Request</Button>
-                             </div>
-                          </Card>
-
-                          {/* Reusable Electronics */}
-                          <Card className="overflow-hidden group hover:shadow-2xl transition-all duration-500 border-none bg-gray-50/50">
-                             <div className="h-48 overflow-hidden relative">
-                                <img src="https://images.unsplash.com/photo-1547082299-de196ea013d6?w=500&q=80" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="Electronics" />
-                                <Badge className="absolute top-4 left-4 bg-blue-600 text-white border-none font-black text-[9px] uppercase tracking-widest">Reusable</Badge>
-                             </div>
-                             <div className="p-8">
-                                <div className="flex justify-between items-start mb-4">
-                                   <div>
-                                      <h5 className="text-xl font-black tracking-tight mb-1">Used IT Hardware</h5>
-                                      <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Item: Monitors & Keyboards</p>
-                                   </div>
-                                   <div className="text-right">
-                                      <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Condition</p>
-                                      <p className="font-black text-lg">Working</p>
-                                   </div>
-                                </div>
-                                <div className="space-y-3 mb-8">
-                                   <div className="flex justify-between text-xs font-bold">
-                                      <span className="text-gray-400">Pickup Area</span>
-                                      <span className="text-black">Bangalore, KA</span>
-                                   </div>
-                                   <div className="flex justify-between text-xs font-bold">
-                                      <span className="text-gray-400">Inventory</span>
-                                      <span className="text-black">12 Units</span>
-                                   </div>
-                                   <div className="flex justify-between text-xs font-bold pt-3 border-t border-gray-100">
-                                      <span className="text-gray-400">Post Date</span>
-                                      <span className="text-gray-900">May 07, 2026</span>
-                                   </div>
-                                </div>
-                                <Button className="w-full bg-black text-white hover:bg-gray-900 rounded-xl font-black text-[10px] uppercase tracking-widest py-6">View Listing</Button>
-                             </div>
-                          </Card>
-                       </div>
+                           )}
+                        </div>
                     </div>
                   </div>
                 )}
@@ -795,9 +1161,9 @@ export function Dashboard() {
                     {/* Top Metrics Row */}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                        {[
-                         { label: 'Active Hotspots', value: '18', icon: AlertCircle, color: 'text-rose-600', trend: 'High Priority' },
-                         { label: 'Pending Cleanups', value: '7', icon: Clock, color: 'text-amber-600', trend: 'In Queue' },
-                         { label: 'Waste Reports Today', value: '124', icon: MessageSquare, color: 'text-blue-600', trend: '+14% vs yesterday' },
+                         { label: 'Active Hotspots', value: wasteReports?.filter(r => r.status === 'Reported').length.toString() || '0', icon: AlertCircle, color: 'text-rose-600', trend: 'High Priority' },
+                         { label: 'Pending Cleanups', value: wasteReports?.filter(r => r.status === 'Pending').length.toString() || '0', icon: Clock, color: 'text-amber-600', trend: 'In Queue' },
+                         { label: 'Waste Reports Today', value: wasteReports?.length.toString() || '0', icon: MessageSquare, color: 'text-blue-600', trend: '+14% vs yesterday' },
                          { label: 'Collection Efficiency', value: '92%', icon: Truck, color: 'text-emerald-600', trend: 'Optimal' },
                        ].map((metric, i) => (
                          <div key={i}>
@@ -819,61 +1185,72 @@ export function Dashboard() {
 
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                        {/* Map Monitoring Section */}
-                       <Card className="lg:col-span-2 p-4 h-[500px] bg-gray-50 border-gray-100 relative overflow-hidden group">
-                          {/* Simulated Map Visual */}
-                          <div className="absolute inset-0 opacity-10 pointer-events-none">
-                             <div className="h-full w-full bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]" />
-                          </div>
-                          
-                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                             <MapPinned className="text-gray-200" size={120} />
-                          </div>
-
-                          {/* Map Markers & Indicators */}
-                          <div className="absolute inset-0 p-12">
-                             {[
-                               { top: '20%', left: '30%', label: 'High plastic waste detected', type: 'hazard' },
-                               { top: '45%', left: '65%', label: 'Overflow reported', type: 'urgent' },
-                               { top: '70%', left: '25%', label: 'Collection pending', type: 'process' },
-                               { top: '35%', left: '80%', label: 'Area cleaned', type: 'success' },
-                             ].map((marker, i) => (
-                               <motion.div 
-                                 key={i}
-                                 initial={{ scale: 0, opacity: 0 }}
-                                 animate={{ scale: 1, opacity: 1 }}
-                                 transition={{ delay: i * 0.2 }}
-                                 className="absolute cursor-pointer group/marker"
-                                 style={{ top: marker.top, left: marker.left }}
-                               >
-                                  <div className="relative">
-                                     <div className={`w-4 h-4 rounded-full animate-ping absolute inset-0 ${
-                                       marker.type === 'hazard' ? 'bg-rose-400' : 
-                                       marker.type === 'urgent' ? 'bg-amber-400' :
-                                       marker.type === 'process' ? 'bg-blue-400' : 'bg-emerald-400'
-                                     }`} />
-                                     <div className={`w-4 h-4 rounded-full relative z-10 shadow-lg ${
-                                       marker.type === 'hazard' ? 'bg-rose-500' : 
-                                       marker.type === 'urgent' ? 'bg-amber-500' :
-                                       marker.type === 'process' ? 'bg-blue-500' : 'bg-emerald-500'
-                                     }`} />
-                                     
-                                     <div className="absolute left-6 top-1/2 -translate-y-1/2 whitespace-nowrap bg-white px-4 py-2 rounded-xl shadow-xl border border-gray-100 opacity-0 group-hover/marker:opacity-100 transition-all scale-95 group-hover/marker:scale-100 pointer-events-none">
-                                        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-0.5">Live Alert</p>
-                                        <p className="text-xs font-black text-black">{marker.label}</p>
+                       <Card className="lg:col-span-2 h-[500px] border-gray-100 relative overflow-hidden group p-0">
+                          {/* Leaflet Map Integration */}
+                          <div className="w-full h-full z-0">
+                             <MapContainer 
+                               center={userCoords || [15.3647, 75.1240]} 
+                               zoom={13} 
+                               style={{ height: '100%', width: '100%' }} 
+                               scrollWheelZoom={false} 
+                               className="z-0" 
+                             >
+                               <RecenterMap coords={userCoords} />
+                               <TileLayer
+                                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                               />
+                               {wasteReports?.map((report, i) => (
+                                 <Marker 
+                                   key={report.id || i} 
+                                   position={[parseFloat(report.latitude || '15.3647'), parseFloat(report.longitude || '75.1240')]}
+                                   icon={getMarkerIcon(report.severity)}
+                                 >
+                                   <Popup className="custom-popup">
+                                     <div className="p-2 min-w-[200px]">
+                                       <div className="flex items-center gap-2 mb-2">
+                                         <div className={`w-2 h-2 rounded-full ${
+                                           report.severity === 'Critical' ? 'bg-rose-500' : 
+                                           report.severity === 'High' ? 'bg-orange-500' : 
+                                           report.severity === 'Medium' ? 'bg-amber-500' : 'bg-emerald-500'
+                                         }`} />
+                                         <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">{report.severity} Priority</span>
+                                       </div>
+                                       <h5 className="font-black text-sm mb-1">{report.type}</h5>
+                                       <p className="text-xs text-gray-500 leading-snug mb-3">{report.description || 'No description provided.'}</p>
+                                       <div className="pt-2 border-t border-gray-50 flex flex-col gap-1">
+                                         <div className="flex items-center justify-between">
+                                           <span className="text-[9px] font-black text-gray-300 uppercase tracking-widest">{report.status || 'Reported'}</span>
+                                           <span className="text-[9px] font-bold text-gray-300">{new Date(report.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                         </div>
+                                         <span className="text-[9px] font-bold text-gray-300 truncate italic">{report.location_name}</span>
+                                       </div>
                                      </div>
-                                  </div>
-                               </motion.div>
-                             ))}
+                                   </Popup>
+                                 </Marker>
+                               ))}
+
+                               {userCoords && (
+                                 <Marker position={userCoords} icon={userLocationIcon}>
+                                   <Popup>
+                                     <div className="p-1">
+                                       <p className="text-[10px] font-black uppercase tracking-widest">Your Location</p>
+                                     </div>
+                                   </Popup>
+                                 </Marker>
+                               )}
+
+                             </MapContainer>
                           </div>
 
-                          <div className="absolute bottom-6 left-6 right-6 flex justify-between items-end z-20">
+                          <div className="absolute bottom-6 left-6 right-6 flex justify-between items-end z-[500]">
                              <div className="flex gap-2">
-                                <Badge variant="primary" className="bg-black text-white hover:bg-black">Live Monitoring Active</Badge>
-                                <Badge variant="neutral" className="bg-white/80 backdrop-blur-sm">Hubli City Center</Badge>
+                                <Badge variant="primary" className="bg-black text-white hover:bg-black shadow-xl">Live Monitoring Active</Badge>
+                                <Badge variant="neutral" className="bg-white/90 backdrop-blur-sm shadow-lg text-black">Hubli City Center</Badge>
                              </div>
                              <div className="flex gap-2">
-                                <Button variant="outline" className="bg-white/80 backdrop-blur-sm rounded-xl h-10 w-10 p-0 shadow-sm"><Search size={16} /></Button>
-                                <Button variant="outline" className="bg-white/80 backdrop-blur-sm rounded-xl h-10 w-10 p-0 shadow-sm"><Layout size={16} /></Button>
+                                <Button onClick={() => detectUserLocation(false)} variant="outline" className={`bg-white/90 backdrop-blur-sm rounded-xl h-10 w-10 p-0 shadow-lg border-none hover:bg-white ${isLocating ? 'animate-pulse' : ''}`}><MapPin size={16} className={isLocating ? 'text-blue-500' : ''} /></Button>
+                                <Button variant="outline" className="bg-white/90 backdrop-blur-sm rounded-xl h-10 w-10 p-0 shadow-lg border-none hover:bg-white"><Layout size={16} /></Button>
                              </div>
                           </div>
 
@@ -881,7 +1258,7 @@ export function Dashboard() {
                           <motion.div 
                             initial={{ scale: 0, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
-                            className="absolute bottom-8 right-8 z-30"
+                            className="absolute bottom-8 right-8 z-[500]"
                           >
                              <button
                                onClick={() => setIsReportModalOpen(true)}
@@ -891,39 +1268,41 @@ export function Dashboard() {
                                 <span className="text-[11px] font-black uppercase tracking-widest">Report Waste</span>
                              </button>
                           </motion.div>
-                       </Card>
+                        </Card>
+
 
                        {/* Side Feed Section */}
                        <Card className="p-8 border-gray-100 flex flex-col">
                           <div className="flex items-center justify-between mb-8">
-                             <h4 className="text-xs font-black uppercase tracking-widest text-gray-400">Live Activity Feed</h4>
+                             <h4 className="text-xs font-black uppercase tracking-widest text-gray-400">Real-time Waste Feed</h4>
                              <div className="size-2 rounded-full bg-emerald-500 animate-pulse" />
                           </div>
                           
-                          <div className="space-y-8 flex-1">
-                             {[
-                                { text: 'Illegal dumping reported near City Market.', time: '1m', status: 'Reported', type: 'danger' },
-                                { text: 'NGO cleanup completed in Hubli West.', time: '12m', status: 'Resolved', type: 'success' },
-                                { text: 'Plastic overflow detected in Ward 12.', time: '24m', status: 'Pending', type: 'warning' },
-                                { text: 'Collection truck dispatched (Unit T-82).', time: '36m', status: 'Moving', type: 'info' },
-                             ].map((report, i) => (
-                                <div key={i} className="relative pl-6 border-l-2 border-gray-50 last:border-transparent pb-8 last:pb-0">
+                          <div className="space-y-8 flex-1 overflow-y-auto max-h-[400px] no-scrollbar">
+                             {wasteReports?.length > 0 ? wasteReports.map((report, i) => (
+                                <div key={report.id || i} className="relative pl-6 border-l-2 border-gray-50 last:border-transparent pb-8 last:pb-0">
                                    <div className={`absolute -left-[5px] top-1.5 w-2 h-2 rounded-full ring-4 ring-white ${
-                                     report.type === 'danger' ? 'bg-rose-500' :
-                                     report.type === 'success' ? 'bg-emerald-500' :
-                                     report.type === 'warning' ? 'bg-amber-500' : 'bg-blue-500'
+                                     report.report_type === 'hazard' ? 'bg-rose-500' :
+                                     report.status === 'Resolved' ? 'bg-emerald-500' :
+                                     report.report_type === 'urgent' ? 'bg-amber-500' : 'bg-blue-500'
                                    }`} />
                                    <div className="flex justify-between items-start mb-1">
-                                      <span className="text-[9px] font-black text-gray-300 uppercase tracking-widest">{report.time} ago</span>
+                                      <span className="text-[9px] font-black text-gray-300 uppercase tracking-widest">
+                                        {new Date(report.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                      </span>
                                       <span className={`text-[8px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full ${
-                                        report.type === 'danger' ? 'bg-rose-50 text-rose-600' :
-                                        report.type === 'success' ? 'bg-emerald-50 text-emerald-600' :
-                                        report.type === 'warning' ? 'bg-amber-50 text-amber-600' : 'bg-blue-50 text-blue-600'
-                                      }`}>{report.status}</span>
+                                        report.report_type === 'hazard' ? 'bg-rose-50 text-rose-600' :
+                                        report.status === 'Resolved' ? 'bg-emerald-50 text-emerald-600' :
+                                        report.report_type === 'urgent' ? 'bg-amber-50 text-amber-600' : 'bg-blue-50 text-blue-600'
+                                      }`}>{report.status || 'Reported'}</span>
                                    </div>
-                                   <p className="text-sm font-bold text-gray-800 leading-tight">{report.text}</p>
+                                   <p className="text-sm font-bold text-gray-800 leading-tight">{report.description || report.location_name}</p>
                                 </div>
-                             ))}
+                             )) : (
+                               <div className="text-center py-10">
+                                 <p className="text-[10px] font-black text-gray-300 uppercase tracking-widest">No recent activity</p>
+                               </div>
+                             )}
                           </div>
 
                           <Button variant="outline" className="w-full mt-8 rounded-xl font-black text-[10px] uppercase tracking-widest py-6 border-gray-100">
@@ -1122,30 +1501,45 @@ export function Dashboard() {
                     <h4 className="text-xl font-black">Waste report submitted successfully.</h4>
                     <p className="text-sm font-medium text-gray-400">Municipal monitoring team notified. Thank you for making Hubli cleaner.</p>
                     <div className="pt-6">
-                       <Button onClick={() => { setIsReportModalOpen(false); setReportSuccess(false); }} className="w-full">Close Modal</Button>
+                       <Button onClick={() => { setIsReportModalOpen(false); setReportSuccess(false); }} className="w-full h-14 rounded-2xl bg-black font-black uppercase tracking-widest text-[10px]">Close Modal</Button>
                     </div>
                   </motion.div>
                 ) : (
-                  <div className="space-y-6">
+                  <form onSubmit={handleReportWaste} className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Waste Type</Label>
-                        <Select>
+                        <Select 
+                          value={reportForm.type}
+                          onValueChange={(v) => setReportForm({...reportForm, type: v})}
+                        >
                           <SelectTrigger className="rounded-xl border-gray-100 bg-gray-50/50 h-12 focus:ring-black">
                             <SelectValue placeholder="Select type" />
                           </SelectTrigger>
                           <SelectContent className="bg-white border-gray-100 rounded-xl shadow-2xl">
                             {['Plastic Waste', 'Food Waste', 'E-Waste', 'Construction Waste', 'Mixed Garbage', 'Hazardous Waste'].map(type => (
-                              <SelectItem key={type} value={type.toLowerCase().replace(' ', '-')}>{type}</SelectItem>
+                              <SelectItem key={type} value={type}>{type}</SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Location</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Location Name</Label>
                         <div className="relative">
-                          <Input className="rounded-xl border-gray-100 bg-gray-50/50 h-12 pl-4 pr-24 focus:ring-black" placeholder="Area or landmark" />
-                          <button className="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase tracking-widest text-emerald-600 hover:text-emerald-700">Use Location</button>
+                          <Input 
+                            required
+                            value={reportForm.location_name}
+                            onChange={(e) => setReportForm({...reportForm, location_name: e.target.value})}
+                            className="rounded-xl border-gray-100 bg-gray-50/50 h-12 pl-4 pr-24 focus:ring-black" 
+                            placeholder="e.g. Ward 12, Main Market" 
+                          />
+                          <button 
+                            type="button"
+                            onClick={() => detectUserLocation(true)}
+                            className={`absolute right-2 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase tracking-widest transition-colors ${isLocating ? 'text-blue-500 animate-pulse' : 'text-emerald-600 hover:text-emerald-700'}`}
+                          >
+                            {isLocating ? 'Locating...' : (reportForm.latitude ? 'GPS Fixed' : 'Use GPS')}
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -1156,11 +1550,15 @@ export function Dashboard() {
                         {['Low', 'Medium', 'High', 'Critical'].map(lvl => (
                           <button 
                             key={lvl}
+                            type="button"
+                            onClick={() => setReportForm({...reportForm, severity: lvl})}
                             className={`flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all ${
-                              lvl === 'Low' ? 'border-emerald-100 bg-emerald-50 text-emerald-600' :
-                              lvl === 'Medium' ? 'border-amber-100 bg-amber-50 text-amber-600' :
-                              lvl === 'High' ? 'border-orange-100 bg-orange-50 text-orange-600' :
-                              'border-rose-100 bg-rose-50 text-rose-600'
+                              reportForm.severity === lvl ? (
+                                lvl === 'Low' ? 'border-emerald-500 bg-emerald-50 text-emerald-600' :
+                                lvl === 'Medium' ? 'border-amber-500 bg-amber-50 text-amber-600' :
+                                lvl === 'High' ? 'border-orange-500 bg-orange-50 text-orange-600' :
+                                'border-rose-500 bg-rose-50 text-rose-600'
+                              ) : 'border-gray-100 bg-gray-50/50 text-gray-400'
                             }`}
                           >
                             {lvl}
@@ -1172,29 +1570,205 @@ export function Dashboard() {
                     {/* Minimal Upload Section */}
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Upload Evidence</Label>
-                      <div className="border-2 border-dashed border-gray-100 rounded-2xl p-6 flex flex-col items-center justify-center bg-gray-50/50 hover:bg-gray-50 transition-colors cursor-pointer group">
-                        <Plus size={20} className="text-gray-300 group-hover:text-black mb-2" />
-                        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Drag image here or click</p>
+                      <div className="relative border-2 border-dashed border-gray-100 rounded-2xl p-6 flex flex-col items-center justify-center bg-gray-50/50 hover:bg-gray-50 transition-colors cursor-pointer group">
+                        <input 
+                          type="file" 
+                          accept="image/*"
+                          className="absolute inset-0 opacity-0 cursor-pointer"
+                          onChange={(e) => setReportForm({...reportForm, image: e.target.files?.[0] || null})}
+                        />
+                        {reportForm.image ? (
+                           <div className="flex items-center gap-2">
+                             <Check size={16} className="text-emerald-500" />
+                             <span className="text-[10px] font-black uppercase text-gray-600">{reportForm.image.name}</span>
+                           </div>
+                        ) : (
+                          <>
+                            <Plus size={20} className="text-gray-300 group-hover:text-black mb-2" />
+                            <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Add report photo</p>
+                          </>
+                        )}
                       </div>
                     </div>
 
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Issue Description</Label>
                       <Textarea 
+                        required
+                        value={reportForm.description}
+                        onChange={(e) => setReportForm({...reportForm, description: e.target.value})}
                         className="rounded-xl border-gray-100 bg-gray-50/50 min-h-[100px] p-4 text-sm focus:ring-black" 
                         placeholder="Describe the issue in detail..." 
                       />
                     </div>
 
                     <div className="flex gap-3 pt-4">
-                      <Button variant="outline" onClick={() => setIsReportModalOpen(false)} className="flex-1 py-6">Cancel</Button>
-                      <Button onClick={() => {
-                        setReportSuccess(true);
-                        addNotification("Waste report submitted successfully.");
-                      }} className="flex-1 py-6 bg-black">Submit Report</Button>
+                      <Button variant="outline" type="button" onClick={() => setIsReportModalOpen(false)} className="flex-1 py-6 h-auto font-black uppercase tracking-widest text-[10px] rounded-2xl">Cancel</Button>
+                      <Button 
+                        disabled={isReporting}
+                        type="submit"
+                        className="flex-1 py-6 h-auto bg-black text-white rounded-2xl font-black uppercase tracking-widest text-[10px]"
+                      >
+                        {isReporting ? 'Submitting...' : 'Submit Report'}
+                      </Button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Create Marketplace Listing Modal */}
+      <AnimatePresence>
+        {isMarketplaceModalOpen && (
+          <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsMarketplaceModalOpen(false)}
+              className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              className="relative w-full max-w-2xl bg-white rounded-[32px] shadow-2xl overflow-hidden border border-gray-100"
+            >
+              <div className="p-8 max-h-[90vh] overflow-y-auto no-scrollbar">
+                <div className="flex items-center justify-between mb-8">
+                  <div>
+                    <h3 className="text-3xl font-black tracking-tight">Create Listing</h3>
+                    <p className="text-xs font-medium text-gray-400 tracking-tight mt-1">List your recyclable materials for dealers and recyclers.</p>
+                  </div>
+                  <button 
+                    onClick={() => setIsMarketplaceModalOpen(false)}
+                    className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:text-black transition-colors"
+                  >
+                    <X size={20} />
+                  </button>
+                </div>
+
+                <form onSubmit={handleCreateListing} className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Listing Title</Label>
+                      <Input 
+                        required
+                        value={marketplaceForm.title}
+                        onChange={(e) => setMarketplaceForm({...marketplaceForm, title: e.target.value})}
+                        className="rounded-xl border-gray-100 bg-gray-50/50 h-12 focus:ring-black" 
+                        placeholder="e.g. 50kg PET Bottles" 
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Material Category</Label>
+                      <Select 
+                        value={marketplaceForm.category}
+                        onValueChange={(v) => setMarketplaceForm({...marketplaceForm, category: v})}
+                      >
+                        <SelectTrigger className="rounded-xl border-gray-100 bg-gray-50/50 h-12 focus:ring-black">
+                          <SelectValue placeholder="Select Category" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-white border-gray-100 rounded-xl shadow-2xl">
+                          {['Recyclables', 'Food Redistribution', 'E-Waste', 'Reusable Goods', 'Plastic Scrap', 'Metal Waste'].map(c => (
+                            <SelectItem key={c} value={c}>{c}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
                   </div>
-                )}
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Material Type</Label>
+                      <Input 
+                        required
+                        value={marketplaceForm.material_type}
+                        onChange={(e) => setMarketplaceForm({...marketplaceForm, material_type: e.target.value})}
+                        className="rounded-xl border-gray-100 bg-gray-50/50 h-12 focus:ring-black" 
+                        placeholder="e.g. HDPE, Mixed Paper" 
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Quantity (kg/units)</Label>
+                      <Input 
+                        required
+                        value={marketplaceForm.quantity}
+                        onChange={(e) => setMarketplaceForm({...marketplaceForm, quantity: e.target.value})}
+                        className="rounded-xl border-gray-100 bg-gray-50/50 h-12 focus:ring-black" 
+                        placeholder="e.g. 20kg" 
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Est. Price (₹)</Label>
+                      <Input 
+                        required
+                        type="number"
+                        value={marketplaceForm.price}
+                        onChange={(e) => setMarketplaceForm({...marketplaceForm, price: e.target.value})}
+                        className="rounded-xl border-gray-100 bg-gray-50/50 h-12 focus:ring-black" 
+                        placeholder="e.g. 1200" 
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Description</Label>
+                    <Textarea 
+                      required
+                      value={marketplaceForm.description}
+                      onChange={(e) => setMarketplaceForm({...marketplaceForm, description: e.target.value})}
+                      className="rounded-xl border-gray-100 bg-gray-50/50 min-h-[100px] p-4 text-sm focus:ring-black" 
+                      placeholder="Describe the quality and condition..." 
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Listing Image</Label>
+                    <div className="relative border-2 border-dashed border-gray-100 rounded-2xl p-8 flex flex-col items-center justify-center bg-gray-50/50 hover:bg-gray-50 transition-colors cursor-pointer group">
+                      <input 
+                        type="file" 
+                        accept="image/*"
+                        className="absolute inset-0 opacity-0 cursor-pointer"
+                        onChange={(e) => setMarketplaceForm({...marketplaceForm, image: e.target.files?.[0] || null})}
+                      />
+                      {marketplaceForm.image ? (
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-lg flex items-center justify-center">
+                            <Check size={20} />
+                          </div>
+                          <span className="text-xs font-bold text-gray-600">{marketplaceForm.image.name}</span>
+                        </div>
+                      ) : (
+                        <>
+                          <Plus size={24} className="text-gray-300 group-hover:text-black mb-2" />
+                          <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Click to upload listing photo</p>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex gap-3 pt-4">
+                    <Button 
+                      type="button"
+                      variant="outline" 
+                      onClick={() => setIsMarketplaceModalOpen(false)} 
+                      className="flex-1 py-6 rounded-2xl font-black text-[10px] uppercase tracking-widest"
+                    >
+                      Cancel
+                    </Button>
+                    <Button 
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="flex-1 py-6 bg-black text-white rounded-2xl font-black text-[10px] uppercase tracking-widest disabled:opacity-50"
+                    >
+                      {isSubmitting ? 'Creating...' : 'Publish Listing'}
+                    </Button>
+                  </div>
+                </form>
               </div>
             </motion.div>
           </div>

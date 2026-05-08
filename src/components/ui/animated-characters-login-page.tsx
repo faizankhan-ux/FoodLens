@@ -170,6 +170,8 @@ const EyeBall = ({
   );
 };
 
+import { supabase } from "../../lib/supabase";
+
 export function AnimatedLoginPage({ onLoginSuccess }: { onLoginSuccess: () => void }) {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
@@ -299,12 +301,46 @@ export function AnimatedLoginPage({ onLoginSuccess }: { onLoginSuccess: () => vo
     setError("");
     setIsLoading(true);
 
-    await new Promise(resolve => setTimeout(resolve, 800));
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-    // For development purposes, allow immediate login
-    onLoginSuccess();
+      if (error) {
+        // If user doesn't exist, try to sign up (common hackathon flow to simplify)
+        if (error.message.includes("Invalid login credentials")) {
+          const { error: signUpError } = await supabase.auth.signUp({
+            email,
+            password,
+          });
+          if (signUpError) throw signUpError;
+          setError("Account created! Check your email for verification if needed, or try logging in again.");
+        } else {
+          throw error;
+        }
+      } else {
+        onLoginSuccess();
+      }
+    } catch (err: any) {
+      setError(err.message || "Authentication failed");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-    setIsLoading(false);
+  const handleGoogleLogin = async () => {
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin,
+        },
+      });
+      if (error) throw error;
+    } catch (err: any) {
+      setError(err.message || "Google authentication failed");
+    }
   };
 
   return (
@@ -567,6 +603,7 @@ export function AnimatedLoginPage({ onLoginSuccess }: { onLoginSuccess: () => vo
               variant="outline" 
               className="w-full h-14 rounded-2xl text-[11px] font-extrabold uppercase tracking-widest border-gray-100 hover:bg-gray-50 transition-all"
               type="button"
+              onClick={handleGoogleLogin}
             >
               <Mail className="mr-2 size-4" />
               Continue with Google Email

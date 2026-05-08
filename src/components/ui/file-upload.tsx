@@ -9,7 +9,12 @@ import {
   Trash2,
   Loader,
   CheckCircle,
+  BrainCircuit,
+  Zap,
+  TrendingUp,
+  ChevronRight
 } from "lucide-react";
+import { supabase } from "../../lib/supabase";
  
 interface FileWithPreview {
   id: string;
@@ -20,9 +25,20 @@ interface FileWithPreview {
   type: string;
   lastModified?: number;
   file?: File;
+  error?: string;
+  url?: string;
+  analysis?: {
+    waste_type: string;
+    category: string;
+    recyclability: string;
+    estimated_value: string;
+    recommended_action: string;
+    confidence: number;
+  };
+  isAnalyzing?: boolean;
 }
  
-export default function FileUpload() {
+export default function FileUpload({ onSuccess }: { onSuccess?: () => void }) {
   const [files, setFiles] = useState<FileWithPreview[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -40,24 +56,126 @@ export default function FileUpload() {
       file,
     }));
     setFiles((prev) => [...prev, ...newFiles]);
-    newFiles.forEach((f) => simulateUpload(f.id));
+    newFiles.forEach((f) => uploadToSupabase(f));
   };
  
-  // Simulate upload progress
-  const simulateUpload = (id: string) => {
-    let progress = 0;
-    const interval = setInterval(() => {
-      progress += Math.random() * 15;
+  // Real upload to Supabase
+  const uploadToSupabase = async (fileObj: FileWithPreview) => {
+    if (!fileObj.file) return;
+
+    try {
+      const fileExt = fileObj.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `${fileName}`;
+
+      const { data, error } = await supabase.storage
+        .from('waste-images')
+        .upload(filePath, fileObj.file, {
+          cacheControl: '3600',
+          upsert: false
+        });
+
+      if (error) throw error;
+
       setFiles((prev) =>
         prev.map((f) =>
-          f.id === id ? { ...f, progress: Math.min(progress, 100) } : f,
-        ),
+          f.id === fileObj.id ? { ...f, progress: 100, url: data.path } : f
+        )
       );
-      if (progress >= 100) {
-        clearInterval(interval);
-        if (navigator.vibrate) navigator.vibrate(100);
+
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        await supabase.from('waste_uploads').insert([{
+          user_id: user.id,
+          image_url: data.path,
+          status: 'pending',
+          material_type: 'Unknown',
+          confidence_score: 0
+        }]);
       }
-    }, 300);
+
+      if (navigator.vibrate) navigator.vibrate(100);
+
+      // Trigger AI Analysis
+      await analyzeWaste(fileObj, data.path);
+    } catch (error: any) {
+      console.error('Error uploading file:', error.message);
+      setFiles((prev) =>
+        prev.map((f) =>
+          f.id === fileObj.id ? { ...f, error: error.message, progress: 0 } : f
+        )
+      );
+    }
+  };
+
+  const analyzeWaste = async (fileObj: FileWithPreview, storagePath: string) => {
+    if (!fileObj.file) return;
+
+    setFiles((prev) =>
+      prev.map((f) =>
+        f.id === fileObj.id ? { ...f, isAnalyzing: true } : f
+      )
+    );
+
+    try {
+      // Read file as base64
+      const reader = new FileReader();
+      const base64Promise = new Promise<string>((resolve) => {
+        reader.onload = () => {
+          const base64 = (reader.result as string).split(',')[1];
+          resolve(base64);
+        };
+        reader.readAsDataURL(fileObj.file!);
+      });
+
+      const base64Data = await base64Promise;
+
+      const response = await fetch('http://localhost:3001/api/classify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          image: base64Data,
+          mimeType: fileObj.type
+        })
+      });
+
+      if (!response.ok) throw new Error('AI Analysis failed');
+
+      const analysis = await response.json();
+
+      setFiles((prev) =>
+        prev.map((f) =>
+          f.id === fileObj.id ? { ...f, isAnalyzing: false, analysis } : f
+        )
+      );
+
+      // Update Supabase with structured result
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        // Find the record we just created or update it
+        // Note: The previous logic inserted a pending record. Let's update it.
+        await supabase
+          .from('waste_uploads')
+          .update({
+            status: 'completed',
+            material_type: analysis.waste_type,
+            category: analysis.category,
+            estimated_value: analysis.estimated_value,
+            recommended_action: analysis.recommended_action,
+            confidence_score: analysis.confidence
+          })
+          .eq('image_url', storagePath);
+          
+        if (onSuccess) onSuccess();
+      }
+    } catch (error: any) {
+      console.error('Analysis Error:', error);
+      setFiles((prev) =>
+        prev.map((f) =>
+          f.id === fileObj.id ? { ...f, isAnalyzing: false, error: 'AI Analysis failed' } : f
+        )
+      );
+    }
   };
  
   const onDrop = (e: DragEvent) => {
@@ -306,6 +424,77 @@ export default function FileUpload() {
                       )}
                     />
                   </div>
+
+                  {/* AI Analysis Result Display */}
+                  <AnimatePresence>
+                    {file.isAnalyzing && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        className="mt-4 p-4 bg-emerald-50/50 border border-emerald-100 rounded-2xl"
+                      >
+                        <div className="flex items-center gap-3">
+                          <Loader className="w-4 h-4 animate-spin text-emerald-600" />
+                          <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">AI Material Analysis in Progress...</span>
+                        </div>
+                      </motion.div>
+                    )}
+
+                    {file.analysis && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="mt-6 space-y-4"
+                      >
+                        <div className="p-6 bg-white border border-gray-100 rounded-[32px] shadow-sm">
+                          <div className="flex items-center justify-between mb-6">
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 bg-black rounded-2xl flex items-center justify-center">
+                                <BrainCircuit className="text-white w-5 h-5" />
+                              </div>
+                              <div>
+                                <h5 className="font-black text-lg tracking-tight">{file.analysis.waste_type}</h5>
+                                <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest leading-none">AI CLASSIFIED</p>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Confidence</span>
+                              <span className="text-lg font-black text-black">{file.analysis.confidence}%</span>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                            <div className="p-4 bg-gray-50 rounded-2xl">
+                              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Category</p>
+                              <p className="text-sm font-black">{file.analysis.category}</p>
+                            </div>
+                            <div className="p-4 bg-gray-50 rounded-2xl">
+                              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Recyclability</p>
+                              <p className="text-sm font-black text-emerald-600">{file.analysis.recyclability}</p>
+                            </div>
+                            <div className="p-4 bg-gray-50 rounded-2xl">
+                              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Scrap Value</p>
+                              <p className="text-sm font-black">{file.analysis.estimated_value}</p>
+                            </div>
+                            <div className="p-4 bg-gray-50 rounded-2xl">
+                              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Next Step</p>
+                              <p className="text-sm font-black text-blue-600">{file.analysis.recommended_action}</p>
+                            </div>
+                          </div>
+
+                          <div className="flex gap-3">
+                            <button className="flex-1 bg-black text-white py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-gray-900 transition-colors flex items-center justify-center gap-2">
+                              Send to Marketplace <ChevronRight size={14} />
+                            </button>
+                            <button className="px-6 border border-gray-100 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-gray-50 transition-colors">
+                              Details
+                            </button>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </motion.div>
             ))}

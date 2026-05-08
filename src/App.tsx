@@ -54,6 +54,7 @@ import { Cta4 } from './components/ui/cta-4';
 import { AnimatedLoginPage } from './components/ui/animated-characters-login-page';
 import { Hero as CreativeHero } from './components/Hero';
 import { Globe } from './components/ui/cobe-globe';
+import { supabase } from './lib/supabase';
 
 // --- Constants ---
 const GLOBE_MARKERS = [
@@ -667,6 +668,28 @@ const StartPage = ({ onStart }: { onStart: () => void }) => (
 
 export default function App() {
   const [view, setView] = useState<'start' | 'landing' | 'login' | 'dashboard'>('start');
+  const [session, setSession] = useState<any>(null);
+
+  // Initialize Supabase Auth session
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      if (session) setView('dashboard');
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+      if (session) {
+        setView('dashboard');
+      } else {
+        setView('landing');
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
 
   // Reset scroll to top when view changes
   useEffect(() => {
@@ -679,7 +702,7 @@ export default function App() {
 
   return (
     <AnimatePresence mode="wait">
-      {view === 'start' && (
+      {view === 'start' && !session && (
         <motion.div
           key="start"
           exit={{ opacity: 0, y: -20 }}
@@ -688,7 +711,7 @@ export default function App() {
           <StartPage onStart={() => setView('landing')} />
         </motion.div>
       )}
-      {view === 'landing' && (
+      {view === 'landing' && !session && (
         <motion.div
           key="landing"
           initial={{ opacity: 0 }}
@@ -699,7 +722,7 @@ export default function App() {
           <LandingPage onEnterApp={() => setView('login')} />
         </motion.div>
       )}
-      {view === 'login' && (
+      {view === 'login' && !session && (
         <motion.div
           key="login"
           initial={{ opacity: 0, scale: 1.1 }}
@@ -710,7 +733,7 @@ export default function App() {
           <AnimatedLoginPage onLoginSuccess={() => setView('dashboard')} />
         </motion.div>
       )}
-      {view === 'dashboard' && (
+      {session && (
         <motion.div
           key="dashboard"
           initial={{ opacity: 0, scale: 0.95 }}
@@ -723,3 +746,4 @@ export default function App() {
     </AnimatePresence>
   );
 }
+
