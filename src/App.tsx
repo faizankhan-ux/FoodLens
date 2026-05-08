@@ -53,6 +53,18 @@ import { Dashboard } from './components/Dashboard';
 import { Cta4 } from './components/ui/cta-4';
 import { AnimatedLoginPage } from './components/ui/animated-characters-login-page';
 import { Hero as CreativeHero } from './components/Hero';
+import { Globe } from './components/ui/cobe-globe';
+
+// --- Constants ---
+const GLOBE_MARKERS = [
+  { id: "sf", location: [37.7595, -122.4367] as [number, number], label: "San Francisco" },
+  { id: "nyc", location: [40.7128, -74.006] as [number, number], label: "New York" },
+  { id: "tokyo", location: [35.6762, 139.6503] as [number, number], label: "Tokyo" },
+  { id: "london", location: [51.5074, -0.1278] as [number, number], label: "London" },
+  { id: "sydney", location: [-33.8688, 151.2093] as [number, number], label: "Sydney" },
+  { id: "capetown", location: [-33.9249, 18.4241] as [number, number], label: "Cape Town" },
+  { id: "saopaulo", location: [-23.5505, -46.6333] as [number, number], label: "São Paulo" },
+];
 
 // --- Reusable Components ---
 
@@ -210,100 +222,39 @@ const Navbar = ({ onEnterApp }: { onEnterApp: () => void }) => {
 };
 
 const Hero = ({ onEnterApp }: { onEnterApp: () => void }) => (
-  <Section className="pt-12 pb-20">
+  <Section className="pt-12 pb-24 overflow-hidden">
     <div className="grid lg:grid-cols-2 gap-12 items-center">
-      <div>
-        <Badge className="mb-6 bg-emerald-50 text-emerald-700 border-emerald-100 flex items-center gap-2">
+      <div className="text-left">
+        <Badge className="mb-6 bg-emerald-50 text-emerald-700 border-emerald-100 flex items-center gap-2 w-fit">
           <Leaf size={12} /> AI Waste Classifier Beta <ChevronRight size={12} className="ml-1" />
         </Badge>
-        <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-[1.1] tracking-tighter">
+        <h1 className="text-5xl md:text-7xl font-black mb-6 leading-[1.1] tracking-tighter">
           Transforming Waste Into <span className="text-emerald-600">Intelligent Value.</span>
         </h1>
-        <p className="text-gray-500 text-lg mb-8 max-w-[500px] leading-relaxed font-medium">
+        <p className="text-gray-500 text-lg mb-10 max-w-[500px] leading-relaxed font-semibold">
           AI-powered circular economy platform for waste classification, food redistribution, recycling marketplaces, and sustainability analytics.
         </p>
-        <div className="flex flex-col sm:flex-row gap-4 max-w-[500px]">
+        <div className="flex flex-col sm:flex-row gap-4 w-fit mb-8 relative z-20">
           <button 
             onClick={onEnterApp}
-            className="flex-1 bg-black text-white px-8 py-4 rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-gray-800 transition-all uppercase tracking-widest text-xs shadow-2xl shadow-black/20"
+            className="bg-black text-white px-6 py-3.5 rounded-xl font-black flex items-center justify-center gap-2 hover:bg-gray-800 transition-all uppercase tracking-widest text-[10px] shadow-xl shadow-black/20"
           >
             Start Recycling
           </button>
-          <button 
-            onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}
-            className="flex-1 bg-white text-gray-900 px-8 py-4 rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-gray-50 transition-all uppercase tracking-widest text-xs border border-gray-200"
-          >
-            Explore Marketplace
-          </button>
         </div>
-        <p className="text-[10px] text-gray-400 mt-6 font-black uppercase tracking-widest">Powered by Binify Intelligent Engine</p>
+        <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest">Powered by Binify Intelligent Engine</p>
       </div>
 
-      <div className="relative">
-        <Card className="p-0 shadow-cal-lg border-gray-100 overflow-hidden">
-          <div className="bg-white p-6 md:p-10">
-            <div className="flex items-center justify-between mb-10">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-emerald-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-emerald-200">
-                  <BrainCircuit size={24} />
-                </div>
-                <div>
-                  <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest leading-none mb-1">Binify AI Classifier</p>
-                  <h3 className="text-xl font-black tracking-tight">Waste Recognition</h3>
-                </div>
-              </div>
-              <div className="px-4 py-2 bg-emerald-50 text-emerald-600 rounded-xl flex items-center gap-2 border border-emerald-100">
-                <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-[10px] font-black uppercase tracking-widest">Analyzing</span>
-              </div>
-            </div>
-
-            <div className="space-y-8">
-              <div className="grid grid-cols-3 gap-4">
-                {[
-                  { label: 'Category', value: 'Recyclable', icon: Recycle },
-                  { label: 'Material', value: 'PET Plastic', icon: Box },
-                  { label: 'Market Value', value: '$0.45/kg', icon: Scale },
-                ].map(item => (
-                  <div key={item.label} className="bg-gray-50 p-4 rounded-2xl border border-gray-100 flex flex-col items-center text-center">
-                    <item.icon size={16} className="text-gray-400 mb-2" />
-                    <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest leading-none mb-1">{item.label}</p>
-                    <p className="text-sm font-black">{item.value}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="relative pl-6 space-y-8 before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-px before:bg-gray-100">
-                <div className="relative group">
-                  <div className="absolute -left-[19px] top-1 w-2.5 h-2.5 rounded-full bg-emerald-600 ring-4 ring-emerald-50" />
-                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none mb-1">10:30 AM • MAY 08</p>
-                  <h4 className="text-sm font-black mb-1">Item Classified: Plastic Bottle</h4>
-                  <p className="text-xs text-gray-400 font-medium leading-relaxed">Detected 98% PET material. Notifying local scrap dealer...</p>
-                </div>
-
-                <div className="relative group opacity-60">
-                   <div className="absolute -left-[19px] top-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-50" />
-                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none mb-1">09:15 AM • MAY 08</p>
-                  <h4 className="text-sm font-black mb-1">Impact Registered</h4>
-                  <p className="text-xs text-gray-400 font-medium leading-relaxed">0.05kg CO2 emissions reduced by diverting from landfill.</p>
-                </div>
-              </div>
-
-              <div className="pt-4">
-                <div className="p-4 bg-black text-white rounded-2xl shadow-xl shadow-black/10 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <Truck size={18} className="text-emerald-400" />
-                    <div>
-                      <p className="text-[9px] font-black text-white/50 uppercase tracking-widest leading-none mb-1">Logistics Optimization</p>
-                      <p className="text-xs font-bold">Nearest Hub: Sector 42</p>
-                    </div>
-                  </div>
-                  <ChevronRight size={16} className="text-white/40" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </Card>
+      <div className="relative w-full aspect-square flex items-center justify-center lg:scale-110">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.05)_0%,transparent_70%)]" />
+        <Globe 
+          markers={GLOBE_MARKERS}
+          baseColor={[1, 1, 1]}
+          markerColor={[0.05, 0.6, 0.4]} // Emerald green
+          glowColor={[1, 1, 1]}
+          mapBrightness={30}
+          className="w-full h-full"
+        />
       </div>
     </div>
   </Section>

@@ -10,6 +10,7 @@ import {
   Clock, 
   Plus, 
   Leaf,
+  Flag,
   Activity,
   Heart,
   FileText,
@@ -49,6 +50,18 @@ import {
 } from 'lucide-react';
 import { Timeline } from './ui/modern-timeline';
 import FileUpload from './ui/file-upload';
+import { Alert, AlertIcon, AlertTitle } from './ui/alert-1';
+import { RiNotificationFill } from '@remixicon/react';
+import { Input } from './ui/input';
+import { Textarea } from './ui/textarea';
+import { Label } from './ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from './ui/select';
 
 // --- Types ---
 interface WasteBatch {
@@ -180,10 +193,12 @@ export function Dashboard() {
   const [chatHistory, setChatHistory] = useState<{ sender: 'user' | 'ai'; text: string }[]>([
     { sender: 'ai', text: 'Hello! I am your Binify Assistant. I can help you understand your waste diversion impact, material analysis, and marketplace opportunities. What would you like to know?' }
   ]);
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [reportSuccess, setReportSuccess] = useState(false);
 
   const addNotification = (message: string) => {
     const id = Math.random().toString(36).substr(2, 9);
-    setNotifications(prev => [...prev, { id, message }]);
+    setNotifications([{ id, message }]);
     setTimeout(() => {
       setNotifications(prev => prev.filter(n => n.id !== id));
     }, 3000);
@@ -231,18 +246,21 @@ export function Dashboard() {
   return (
     <div className="min-h-screen bg-[#FDFDFD] text-[#1A1A1A] font-sans selection:bg-black/5 flex">
       {/* Toast Notifications */}
-      <div className="fixed bottom-8 right-8 z-[100] flex flex-col gap-2">
-        <AnimatePresence>
+      <div className="fixed bottom-8 right-8 z-[100] flex flex-col gap-2 w-full max-w-[400px]">
+        <AnimatePresence mode="wait">
           {notifications.map(n => (
             <motion.div
               key={n.id}
-              initial={{ opacity: 0, y: 20, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
-              className="bg-black text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 border border-white/10"
+              initial={{ opacity: 0, x: 20, scale: 0.95 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={{ opacity: 0, x: 20, scale: 0.95, transition: { duration: 0.2 } }}
             >
-              <Zap className="text-amber-400" size={18} fill="currentColor" />
-              <span className="text-xs font-bold leading-none">{n.message}</span>
+              <Alert variant="mono" appearance="solid" className="shadow-2xl" close={true} onClose={() => setNotifications([])}>
+                <AlertIcon>
+                  <RiNotificationFill className="size-5" />
+                </AlertIcon>
+                <AlertTitle className="text-xs font-bold">{n.message}</AlertTitle>
+              </Alert>
             </motion.div>
           ))}
         </AnimatePresence>
@@ -858,6 +876,21 @@ export function Dashboard() {
                                 <Button variant="outline" className="bg-white/80 backdrop-blur-sm rounded-xl h-10 w-10 p-0 shadow-sm"><Layout size={16} /></Button>
                              </div>
                           </div>
+
+                          {/* Floating Report Button */}
+                          <motion.div 
+                            initial={{ scale: 0, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            className="absolute bottom-8 right-8 z-30"
+                          >
+                             <button
+                               onClick={() => setIsReportModalOpen(true)}
+                               className="bg-black text-white px-6 py-4 rounded-full shadow-2xl flex items-center gap-3 hover:bg-gray-800 transition-all active:scale-95 group border border-white/10"
+                             >
+                                <Flag size={18} className="text-emerald-400 group-hover:rotate-12 transition-transform" />
+                                <span className="text-[11px] font-black uppercase tracking-widest">Report Waste</span>
+                             </button>
+                          </motion.div>
                        </Card>
 
                        {/* Side Feed Section */}
@@ -1045,6 +1078,128 @@ export function Dashboard() {
           </AnimatePresence>
         </main>
       </div>
+
+      {/* Report Waste Modal */}
+      <AnimatePresence>
+        {isReportModalOpen && (
+          <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsReportModalOpen(false)}
+              className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              className="relative w-full max-w-lg bg-white rounded-[32px] shadow-2xl overflow-hidden border border-gray-100"
+            >
+              <div className="p-8">
+                <div className="flex items-center justify-between mb-8">
+                  <div>
+                    <h3 className="text-2xl font-black tracking-tight">Report Nearby Waste</h3>
+                    <p className="text-xs font-medium text-gray-400 tracking-tight mt-1">Help improve local sustainability and waste collection efficiency.</p>
+                  </div>
+                  <button 
+                    onClick={() => setIsReportModalOpen(false)}
+                    className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:text-black transition-colors"
+                  >
+                    <X size={20} />
+                  </button>
+                </div>
+
+                {reportSuccess ? (
+                  <motion.div 
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="py-12 text-center space-y-4"
+                  >
+                    <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                      <CheckCircle size={32} />
+                    </div>
+                    <h4 className="text-xl font-black">Waste report submitted successfully.</h4>
+                    <p className="text-sm font-medium text-gray-400">Municipal monitoring team notified. Thank you for making Hubli cleaner.</p>
+                    <div className="pt-6">
+                       <Button onClick={() => { setIsReportModalOpen(false); setReportSuccess(false); }} className="w-full">Close Modal</Button>
+                    </div>
+                  </motion.div>
+                ) : (
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Waste Type</Label>
+                        <Select>
+                          <SelectTrigger className="rounded-xl border-gray-100 bg-gray-50/50 h-12 focus:ring-black">
+                            <SelectValue placeholder="Select type" />
+                          </SelectTrigger>
+                          <SelectContent className="bg-white border-gray-100 rounded-xl shadow-2xl">
+                            {['Plastic Waste', 'Food Waste', 'E-Waste', 'Construction Waste', 'Mixed Garbage', 'Hazardous Waste'].map(type => (
+                              <SelectItem key={type} value={type.toLowerCase().replace(' ', '-')}>{type}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Location</Label>
+                        <div className="relative">
+                          <Input className="rounded-xl border-gray-100 bg-gray-50/50 h-12 pl-4 pr-24 focus:ring-black" placeholder="Area or landmark" />
+                          <button className="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase tracking-widest text-emerald-600 hover:text-emerald-700">Use Location</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Severity Level</Label>
+                      <div className="flex gap-2">
+                        {['Low', 'Medium', 'High', 'Critical'].map(lvl => (
+                          <button 
+                            key={lvl}
+                            className={`flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all ${
+                              lvl === 'Low' ? 'border-emerald-100 bg-emerald-50 text-emerald-600' :
+                              lvl === 'Medium' ? 'border-amber-100 bg-amber-50 text-amber-600' :
+                              lvl === 'High' ? 'border-orange-100 bg-orange-50 text-orange-600' :
+                              'border-rose-100 bg-rose-50 text-rose-600'
+                            }`}
+                          >
+                            {lvl}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Minimal Upload Section */}
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Upload Evidence</Label>
+                      <div className="border-2 border-dashed border-gray-100 rounded-2xl p-6 flex flex-col items-center justify-center bg-gray-50/50 hover:bg-gray-50 transition-colors cursor-pointer group">
+                        <Plus size={20} className="text-gray-300 group-hover:text-black mb-2" />
+                        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Drag image here or click</p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Issue Description</Label>
+                      <Textarea 
+                        className="rounded-xl border-gray-100 bg-gray-50/50 min-h-[100px] p-4 text-sm focus:ring-black" 
+                        placeholder="Describe the issue in detail..." 
+                      />
+                    </div>
+
+                    <div className="flex gap-3 pt-4">
+                      <Button variant="outline" onClick={() => setIsReportModalOpen(false)} className="flex-1 py-6">Cancel</Button>
+                      <Button onClick={() => {
+                        setReportSuccess(true);
+                        addNotification("Waste report submitted successfully.");
+                      }} className="flex-1 py-6 bg-black">Submit Report</Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   </div>
 );
