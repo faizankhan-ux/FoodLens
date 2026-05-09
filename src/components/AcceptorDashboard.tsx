@@ -8,6 +8,11 @@ import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from 're
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { Input } from './ui/input';
+import {
+  Popover,
+  PopoverContent,
+  PopoverAnchor,
+} from './ui/popover';
 
 const estimateTravelTime = (distance: number) => Math.round((distance / 20) * 60);
 const suggestLogisticsCost = (distance: number) => Math.round(distance * 8);
@@ -181,24 +186,26 @@ export const AcceptorDashboard = (props: any) => {
                   className="absolute top-4 left-1/2 -translate-x-1/2 z-[1000] flex gap-2 w-full max-w-sm px-4"
                 >
                   <div className="relative flex-1 group">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-black transition-colors" size={14} />
-                    <Input 
-                      placeholder="Search rescue locations..."
-                      value={searchQuery}
-                      onChange={(e) => {
-                        setSearchQuery(e.target.value);
-                        handleSearchLocation(e.target.value);
-                      }}
-                      className="w-full pl-10 pr-4 h-11 rounded-xl bg-white/95 backdrop-blur-md border-none shadow-xl font-bold text-[11px] focus:ring-black"
-                    />
-                    <AnimatePresence>
-                      {searchResults.length > 0 && (
-                        <motion.div 
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: 10 }}
-                          className="absolute top-full left-0 right-0 mt-2 bg-white/95 backdrop-blur-md rounded-xl shadow-2xl border border-gray-100 overflow-hidden max-h-60 overflow-y-auto no-scrollbar"
-                        >
+                    <Popover open={searchResults.length > 0}>
+                      <PopoverAnchor asChild>
+                        <div className="relative">
+                          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-black transition-colors" size={14} />
+                          <Input 
+                            placeholder="Search rescue locations..."
+                            value={searchQuery}
+                            onChange={(e) => {
+                              setSearchQuery(e.target.value);
+                              handleSearchLocation(e.target.value);
+                            }}
+                            className="w-full pl-10 pr-4 h-11 rounded-xl bg-white/95 backdrop-blur-md border-none shadow-xl font-bold text-[11px] focus:ring-black"
+                          />
+                        </div>
+                      </PopoverAnchor>
+                      <PopoverContent 
+                        onOpenAutoFocus={(e) => e.preventDefault()}
+                        className="w-[var(--radix-popover-trigger-width)] p-0 bg-white/95 backdrop-blur-md rounded-xl shadow-2xl border border-gray-100 overflow-hidden"
+                      >
+                        <div className="max-h-60 overflow-y-auto no-scrollbar">
                           {searchResults.map((result: any, idx: number) => (
                             <button
                               key={idx}
@@ -212,9 +219,9 @@ export const AcceptorDashboard = (props: any) => {
                               </div>
                             </button>
                           ))}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                        </div>
+                      </PopoverContent>
+                    </Popover>
                   </div>
                 </motion.div>
               )}

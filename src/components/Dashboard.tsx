@@ -72,6 +72,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from './ui/select';
+import {
+  Popover,
+  PopoverContent,
+  PopoverAnchor,
+} from './ui/popover';
 
 import { DonorDashboard } from './DonorDashboard';
 import { AcceptorDashboard } from './AcceptorDashboard';
@@ -1128,7 +1133,7 @@ export function Dashboard() {
   return (
     <div className="min-h-screen bg-[#FDFDFD] text-[#1A1A1A] font-sans selection:bg-black/5 flex">
       {/* Toast Notifications */}
-      <div className="fixed bottom-8 right-8 z-[100] flex flex-col gap-2 w-full max-w-[400px]">
+      <div className="fixed bottom-8 right-8 z-[10000] flex flex-col gap-2 w-full max-w-[400px]">
         <AnimatePresence mode="wait">
           {notifications.map(n => (
             <motion.div
@@ -1500,33 +1505,24 @@ export function Dashboard() {
                           <div className="space-y-2">
                             <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Location Name (Auto or Manual)</Label>
                             <div className="relative group">
-                              <Input 
-                                required
-                                value={reportForm.location_name}
-                                onChange={(e) => {
-                                  setReportForm({...reportForm, location_name: e.target.value});
-                                  handleSearchLocation(e.target.value);
-                                }}
-                                className="rounded-xl border-gray-100 bg-gray-50/50 h-12 pl-4 pr-24 focus:ring-black" 
-                                placeholder="e.g. Ward 12, Main Market" 
-                              />
-                              <button 
-                                type="button"
-                                disabled={isLocating}
-                                onClick={() => detectUserLocation(true)}
-                                className={`absolute right-2 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase tracking-widest transition-colors ${isLocating ? 'text-blue-500 animate-pulse' : 'text-emerald-600 hover:text-emerald-700'} ${isLocating ? 'cursor-not-allowed opacity-50' : ''}`}
-                              >
-                                {isLocating ? 'Locating...' : (reportForm.latitude ? 'GPS Fixed' : 'Use GPS')}
-                              </button>
-                              
-                              <AnimatePresence>
-                                {searchResults.length > 0 && (
-                                  <motion.div 
-                                    initial={{ opacity: 0, scale: 0.95 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    exit={{ opacity: 0, scale: 0.95 }}
-                                    className="absolute top-full left-0 right-0 z-[1000] mt-2 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden max-h-48 overflow-y-auto no-scrollbar"
-                                  >
+                              <Popover open={searchResults.length > 0}>
+                                <PopoverAnchor asChild>
+                                  <Input 
+                                    required
+                                    value={reportForm.location_name}
+                                    onChange={(e) => {
+                                      setReportForm({...reportForm, location_name: e.target.value});
+                                      handleSearchLocation(e.target.value);
+                                    }}
+                                    className="rounded-xl border-gray-100 bg-gray-50/50 h-12 pl-4 pr-24 focus:ring-black" 
+                                    placeholder="e.g. Ward 12, Main Market" 
+                                  />
+                                </PopoverAnchor>
+                                <PopoverContent 
+                                  onOpenAutoFocus={(e) => e.preventDefault()}
+                                  className="w-[var(--radix-popover-trigger-width)] p-0 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden"
+                                >
+                                  <div className="max-h-48 overflow-y-auto no-scrollbar">
                                     {searchResults.map((result, idx) => (
                                       <button
                                         key={idx}
@@ -1538,9 +1534,17 @@ export function Dashboard() {
                                         <span className="truncate">{result.display_name}</span>
                                       </button>
                                     ))}
-                                  </motion.div>
-                                )}
-                              </AnimatePresence>
+                                  </div>
+                                </PopoverContent>
+                              </Popover>
+                              <button 
+                                type="button"
+                                disabled={isLocating}
+                                onClick={() => detectUserLocation(true)}
+                                className={`absolute right-2 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase tracking-widest transition-colors ${isLocating ? 'text-blue-500 animate-pulse' : 'text-emerald-600 hover:text-emerald-700'} ${isLocating ? 'cursor-not-allowed opacity-50' : ''}`}
+                              >
+                                {isLocating ? 'Locating...' : (reportForm.latitude ? 'GPS Fixed' : 'Use GPS')}
+                              </button>
                             </div>
                           </div>
                           <div className="space-y-2">

@@ -72,6 +72,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from './ui/select';
+import { Popover, PopoverContent, PopoverAnchor } from './ui/popover';
 
 // --- Types ---
 interface FoodBatch {
@@ -570,42 +571,44 @@ export const DonorDashboard = (props: any) => {
                                  exit={{ opacity: 0, y: -20 }}
                                  className="absolute top-4 left-1/2 -translate-x-1/2 z-[1000] flex gap-2 w-full max-w-sm px-4"
                                >
-                                 <div className="relative flex-1 group">
-                                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-black transition-colors" size={14} />
-                                   <Input 
-                                     placeholder="Search and navigate map..."
-                                     value={searchQuery}
-                                     onChange={(e) => {
-                                       setSearchQuery(e.target.value);
-                                       handleSearchLocation(e.target.value);
-                                     }}
-                                     className="w-full pl-10 pr-4 h-11 rounded-xl bg-white/95 backdrop-blur-md border-none shadow-xl font-bold text-[11px] focus:ring-black"
-                                   />
-                                   <AnimatePresence>
-                                     {searchResults.length > 0 && (
-                                       <motion.div 
-                                         initial={{ opacity: 0, y: 10 }}
-                                         animate={{ opacity: 1, y: 0 }}
-                                         exit={{ opacity: 0, y: 10 }}
-                                         className="absolute top-full left-0 right-0 mt-2 bg-white/95 backdrop-blur-md rounded-xl shadow-2xl border border-gray-100 overflow-hidden max-h-60 overflow-y-auto no-scrollbar"
-                                       >
-                                         {searchResults.map((result, idx) => (
-                                           <button
-                                             key={idx}
-                                             onClick={() => selectSearchLocation(result)}
-                                             className="w-full px-4 py-3 text-left hover:bg-gray-50 flex items-center gap-3 transition-colors border-b border-gray-50 last:border-none"
-                                           >
-                                             <MapPin size={12} className="text-emerald-500 shrink-0" />
-                                             <div className="overflow-hidden">
-                                               <p className="text-[10px] font-black text-gray-800 truncate">{result.display_name.split(',')[0]}</p>
-                                               <p className="text-[8px] font-bold text-gray-400 truncate">{result.display_name}</p>
-                                             </div>
-                                           </button>
-                                         ))}
-                                       </motion.div>
-                                     )}
-                                   </AnimatePresence>
-                                 </div>
+                                  <div className="relative flex-1 group">
+                                    <Popover open={searchResults.length > 0}>
+                                      <PopoverAnchor asChild>
+                                        <div className="relative">
+                                          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-black transition-colors" size={14} />
+                                          <Input 
+                                            placeholder="Search and navigate map..."
+                                            value={searchQuery}
+                                            onChange={(e) => {
+                                              setSearchQuery(e.target.value);
+                                              handleSearchLocation(e.target.value);
+                                            }}
+                                            className="w-full pl-10 pr-4 h-11 rounded-xl bg-white/95 backdrop-blur-md border-none shadow-xl font-bold text-[11px] focus:ring-black"
+                                          />
+                                        </div>
+                                      </PopoverAnchor>
+                                      <PopoverContent 
+                                        onOpenAutoFocus={(e) => e.preventDefault()}
+                                        className="w-[var(--radix-popover-trigger-width)] p-0 bg-white/95 backdrop-blur-md rounded-xl shadow-2xl border border-gray-100 overflow-hidden"
+                                      >
+                                        <div className="max-h-60 overflow-y-auto no-scrollbar">
+                                          {searchResults.map((result, idx) => (
+                                            <button
+                                              key={idx}
+                                              onClick={() => selectSearchLocation(result)}
+                                              className="w-full px-4 py-3 text-left hover:bg-gray-50 flex items-center gap-3 transition-colors border-b border-gray-50 last:border-none"
+                                            >
+                                              <MapPin size={12} className="text-emerald-500 shrink-0" />
+                                              <div className="overflow-hidden">
+                                                <p className="text-[10px] font-black text-gray-800 truncate">{result.display_name.split(',')[0]}</p>
+                                                <p className="text-[8px] font-bold text-gray-400 truncate">{result.display_name}</p>
+                                              </div>
+                                            </button>
+                                          ))}
+                                        </div>
+                                      </PopoverContent>
+                                    </Popover>
+                                  </div>
                                </motion.div>
                              )}
                            </AnimatePresence>
