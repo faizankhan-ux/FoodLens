@@ -75,6 +75,7 @@ import {
 
 import { DonorDashboard } from './DonorDashboard';
 import { AcceptorDashboard } from './AcceptorDashboard';
+import { SettingsView } from './SettingsView';
 
 // --- Types ---
 interface FoodBatch {
@@ -452,6 +453,39 @@ export function Dashboard() {
     }
   };
 
+  const updateProfile = async (updates: any) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({
+          full_name: updates.name,
+          organization_name: updates.organization,
+          role: updates.category,
+          phone: updates.phone,
+          address: updates.address,
+          latitude: updates.latitude,
+          longitude: updates.longitude,
+          alternate_contact: updates.alternate_contact,
+          registration_id: updates.registration_id,
+          city: updates.city,
+          state: updates.state,
+          postal_code: updates.postal_code,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', user.id);
+
+      if (error) throw error;
+      fetchProfile();
+      addNotification("Operational profile updated successfully.");
+    } catch (error: any) {
+      console.error('Error updating profile:', error);
+      addNotification("Failed to update operational profile.");
+    }
+  };
+
   const updateSetting = async (key: string, value: any) => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
@@ -491,7 +525,13 @@ export function Dashboard() {
           phone: data.phone || 'N/A',
           latitude: data.latitude,
           longitude: data.longitude,
-          address: data.address
+          address: data.address,
+          alternate_contact: data.alternate_contact || '',
+          registration_id: data.registration_id || '',
+          verification_status: data.verification_status || 'Pending',
+          city: data.city || '',
+          state: data.state || '',
+          postal_code: data.postal_code || ''
         });
         if (data.latitude && data.longitude) {
           setUserCoords([data.latitude, data.longitude]);
@@ -1213,8 +1253,26 @@ export function Dashboard() {
           </div>
         </header>
 
-                <main>
-          {userProfile?.category === 'acceptor' ? (
+        <main>
+          {activeTab === 'settings' ? (
+            <SettingsView 
+              {...{ 
+                userProfile, 
+                userSettings, 
+                updateSetting, 
+                updateProfile, 
+                handleLogout, 
+                detectUserLocation, 
+                addNotification,
+                operationalStats: {
+                  mealsRedistributed: redistributionStats?.mealsRedistributed || 0,
+                  activeListings: foodListings.filter(l => l.status === 'Available').length,
+                  missionsCompleted: redistributionRequests.filter(r => r.status === 'Resolved').length,
+                  activeOperations: redistributionRequests.filter(r => r.status === 'Accepted').length
+                }
+              }} 
+            />
+          ) : userProfile?.category === 'acceptor' ? (
             <AcceptorDashboard {...{ activeTab, isSidebarCollapsed, userProfile, selectedReport, isDetailModalOpen, selectedListing, isListingDetailModalOpen, selectedClassification, isClassificationDetailModalOpen, searchQuery, searchResults, isSearchLoading, searchedCoords, clickedCoords, redistributionStats, logisticsOverview, ecoInsights, timelineEvents, activityFeed, analyzedRecords, isAnalyzing, batches, impactRecords, notifications, aiSummary, logisticsStats, marketStats, trendingFood, recentListings, nearbyPartners, isGeneratingSummary, chatInput, chatHistory, isReportModalOpen, reportSuccess, isLoading, redistributionRequests, foodListings, isListingModalOpen, listingForm, isSubmitting, listingsTab, reportForm, isReporting, userCoords, isLocating, userSettings, Card, Badge, Button, getDistance, getMarkerIcon, SettingsToggle, fetchSettings, updateSetting, fetchProfile, fetchFoodListings, fetchRedistributionRequests, fetchPartners, handleCreateListing, handleViewReportDetails, handleViewListingDetails, handleViewClassificationDetails, handleSearchLocation, selectSearchLocation, refreshDashboardStats, handleRequestRedistribution, detectUserLocation, handleMapClick, handleLogout, addNotification, handleMarkCollected, generateAiSummary, sendReminder, handleChatSend, setIsListingModalOpen, setIsReportModalOpen, setReportSuccess, setIsDetailModalOpen, setIsListingDetailModalOpen, setReportForm }} />
           ) : (
             <DonorDashboard {...{ activeTab, isSidebarCollapsed, userProfile, selectedReport, isDetailModalOpen, selectedListing, isListingDetailModalOpen, selectedClassification, isClassificationDetailModalOpen, searchQuery, searchResults, isSearchLoading, searchedCoords, clickedCoords, redistributionStats, logisticsOverview, ecoInsights, timelineEvents, activityFeed, analyzedRecords, isAnalyzing, batches, impactRecords, notifications, aiSummary, logisticsStats, marketStats, trendingFood, recentListings, nearbyPartners, isGeneratingSummary, chatInput, chatHistory, isReportModalOpen, reportSuccess, isLoading, redistributionRequests, foodListings, isListingModalOpen, listingForm, isSubmitting, listingsTab, reportForm, isReporting, userCoords, isLocating, userSettings, Card, Badge, Button, getDistance, getMarkerIcon, SettingsToggle, fetchSettings, updateSetting, fetchProfile, fetchFoodListings, fetchRedistributionRequests, fetchPartners, handleCreateListing, handleViewReportDetails, handleViewListingDetails, handleViewClassificationDetails, handleSearchLocation, selectSearchLocation, refreshDashboardStats, handleRequestRedistribution, detectUserLocation, handleMapClick, handleLogout, addNotification, handleMarkCollected, generateAiSummary, sendReminder, handleChatSend, setIsListingModalOpen, setIsReportModalOpen, setReportSuccess, setIsDetailModalOpen, setIsListingDetailModalOpen, setReportForm }} />
