@@ -1,50 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { 
-  Recycle, 
-  Trash2, 
-  Leaf, 
-  Sprout, 
-  Earth, 
-  Zap, 
-  Shield, 
-  Code, 
-  Check,
-  CreditCard,
-  Video,
-  Link as LinkIcon,
-  Languages,
-  Layout,
-  AppWindow,
-  Settings,
-  Star,
-  Mail,
-  Smartphone,
-  Activity,
-  Search,
-  FileText,
-  QrCode,
-  LayoutDashboard,
-  BrainCircuit,
-  ShieldCheck,
-  CheckCircle,
-  MessageSquare,
-  Clock,
-  Trash,
-  Box,
-  Truck,
-  TrendingDown,
-  BarChart3,
-  Scale,
+import {
   ArrowRight,
   Menu,
   X,
   ChevronRight,
-  User,
-  Plus,
   Soup,
+  Activity,
+  Truck,
+  TrendingDown,
+  CheckCircle,
+  MessageSquare,
+  Clock,
+  Box,
+  ShieldCheck,
+  BrainCircuit,
+  Leaf,
+  Sprout,
+  Zap,
   ScanSearch
 } from 'lucide-react';
+import { Scale, QrCode } from 'lucide-react';
 
 import { Footer7 } from './components/ui/footer-7';
 import { TestimonialsColumn } from './components/ui/testimonials-columns-1';
@@ -672,17 +648,42 @@ const StartPage = ({ onStart }: { onStart: () => void }) => (
 export default function App() {
   const [view, setView] = useState<'start' | 'landing' | 'login' | 'dashboard'>('start');
   const [session, setSession] = useState<any>(null);
+  // ✅ isInitializing: true until the first getSession() resolves.
+  // Prevents flash-to-login on page refresh while session is being restored.
+  const [isInitializing, setIsInitializing] = useState(true);
+  const [isOnboarding, setIsOnboarding] = useState(false);
+
+  const checkOnboarding = async (userId: string) => {
+    const { data } = await supabase
+      .from('profiles')
+      .select('onboarding_completed')
+      .eq('id', userId)
+      .single();
+
+    if (data?.onboarding_completed) {
+      setView('dashboard');
+      setIsOnboarding(false);
+    } else {
+      setIsOnboarding(true);
+    }
+  };
 
   // Initialize Supabase Auth session
   useEffect(() => {
+    // Step 1: restore existing session synchronously before rendering anything
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
-      if (session) setView('dashboard');
+      if (session) {
+        checkOnboarding(session.user.id).finally(() => setIsInitializing(false));
+      } else {
+        setIsInitializing(false);
+      }
     });
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    // Step 2: listen for future auth changes (login, logout, token refresh)
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      // INITIAL_SESSION fires during mount — already handled by getSession above
+      if (event === 'INITIAL_SESSION') return;
       setSession(session);
       if (session) {
         checkOnboarding(session.user.id);
@@ -694,28 +695,12 @@ export default function App() {
     return () => subscription.unsubscribe();
   }, []);
 
-  const [isOnboarding, setIsOnboarding] = useState(false);
-
-  const checkOnboarding = async (userId: string) => {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('onboarding_completed')
-      .eq('id', userId)
-      .single();
-    
-    if (data?.onboarding_completed) {
-      setView('dashboard');
-      setIsOnboarding(false);
-    } else {
-      setIsOnboarding(true);
-    }
-  };
-
+  // Keep view in sync when session is restored
   useEffect(() => {
-    if (session) {
+    if (!isInitializing && session) {
       checkOnboarding(session.user.id);
     }
-  }, [session]);
+  }, [isInitializing]);
 
   // Reset scroll to top when view changes
   useEffect(() => {
@@ -725,6 +710,20 @@ export default function App() {
       behavior: 'instant'
     });
   }, [view, isOnboarding]);
+
+  // ✅ Session restore guard — show spinner until auth state is known
+  if (isInitializing) {
+    return (
+      <div className="min-h-screen bg-white flex flex-col items-center justify-center gap-6">
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
+          className="w-12 h-12 border-4 border-emerald-500 border-t-transparent rounded-full"
+        />
+        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Restoring session...</p>
+      </div>
+    );
+  }
 
   return (
     <AnimatePresence mode="wait">

@@ -55,8 +55,9 @@ interface OnboardingProps {
 }
 
 export const Onboarding = ({ onComplete }: OnboardingProps) => {
+  // ✅ CANONICAL ROLES: only 'donor' | 'acceptor' — no restaurant/ngo
   const [step, setStep] = useState(1);
-  const [role, setRole] = useState<'restaurant' | 'ngo' | null>(null);
+  const [role, setRole] = useState<'donor' | 'acceptor' | null>(null);
   const [location, setLocation] = useState<{ lat: number; lng: number; address: string } | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
@@ -64,7 +65,7 @@ export const Onboarding = ({ onComplete }: OnboardingProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [mapCoords, setMapCoords] = useState<[number, number]>([12.9716, 77.5946]); // Bangalore Default
 
-  const handleRoleSelect = (selectedRole: 'restaurant' | 'ngo') => {
+  const handleRoleSelect = (selectedRole: 'donor' | 'acceptor') => {
     setRole(selectedRole);
     setStep(2);
   };
@@ -126,6 +127,7 @@ export const Onboarding = ({ onComplete }: OnboardingProps) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("No user found");
 
+      // ✅ Saves 'donor' or 'acceptor' — canonical roles only
       const { error } = await supabase
         .from('profiles')
         .update({
@@ -179,15 +181,16 @@ export const Onboarding = ({ onComplete }: OnboardingProps) => {
                 className="space-y-8"
               >
                 <div className="text-center">
-                  <Badge className="mb-4 bg-emerald-50 text-emerald-600 border-emerald-100">Step 1: Your Role</Badge>
+                  <LocalBadge className="mb-4 bg-emerald-50 text-emerald-600 border-emerald-100">Step 1: Your Role</LocalBadge>
                   <h2 className="text-4xl font-black tracking-tighter mb-4 text-black">What brings you to FoodLens?</h2>
                   <p className="text-gray-400 font-medium max-w-md mx-auto">Select your primary activity on the platform to personalize your experience.</p>
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-6">
+                  {/* DONOR card */}
                   <button 
-                    onClick={() => handleRoleSelect('restaurant')}
-                    className={`p-8 rounded-[2rem] border-2 transition-all group relative overflow-hidden ${role === 'restaurant' ? 'border-emerald-500 bg-emerald-50/50' : 'border-gray-100 hover:border-gray-200 bg-white'}`}
+                    onClick={() => handleRoleSelect('donor')}
+                    className={`p-8 rounded-[2rem] border-2 transition-all group relative overflow-hidden ${role === 'donor' ? 'border-emerald-500 bg-emerald-50/50' : 'border-gray-100 hover:border-gray-200 bg-white'}`}
                   >
                     <div className="relative z-10 text-left">
                       <div className="w-12 h-12 bg-emerald-600 text-white rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-emerald-200">
@@ -201,9 +204,10 @@ export const Onboarding = ({ onComplete }: OnboardingProps) => {
                     </div>
                   </button>
 
+                  {/* ACCEPTOR card */}
                   <button 
-                    onClick={() => handleRoleSelect('ngo')}
-                    className={`p-8 rounded-[2rem] border-2 transition-all group relative overflow-hidden ${role === 'ngo' ? 'border-blue-500 bg-blue-50/50' : 'border-gray-100 hover:border-gray-200 bg-white'}`}
+                    onClick={() => handleRoleSelect('acceptor')}
+                    className={`p-8 rounded-[2rem] border-2 transition-all group relative overflow-hidden ${role === 'acceptor' ? 'border-blue-500 bg-blue-50/50' : 'border-gray-100 hover:border-gray-200 bg-white'}`}
                   >
                     <div className="relative z-10 text-left">
                       <div className="w-12 h-12 bg-blue-600 text-white rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-blue-200">
@@ -235,7 +239,7 @@ export const Onboarding = ({ onComplete }: OnboardingProps) => {
                     <ChevronLeft size={20} />
                   </button>
                   <div className="text-left">
-                    <Badge className="bg-blue-50 text-blue-600 border-blue-100 uppercase tracking-widest text-[9px]">Step 2: Location</Badge>
+                    <LocalBadge className="bg-blue-50 text-blue-600 border-blue-100 uppercase tracking-widest text-[9px]">Step 2: Location</LocalBadge>
                     <h2 className="text-2xl font-black tracking-tighter text-black">Set Operational Area</h2>
                   </div>
                 </div>
@@ -332,7 +336,7 @@ export const Onboarding = ({ onComplete }: OnboardingProps) => {
   );
 };
 
-const Badge = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
+const LocalBadge = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
   <span className={`inline-flex items-center px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest border ${className}`}>
     {children}
   </span>

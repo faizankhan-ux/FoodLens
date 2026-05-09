@@ -1,0 +1,193 @@
+{/* Report Surplus Modal */}
+      <AnimatePresence>
+        {isReportModalOpen && (
+          <div className="fixed inset-0 z-[2000] flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsReportModalOpen(false)}
+              className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              className="relative w-full max-w-lg bg-white rounded-[32px] shadow-2xl overflow-hidden border border-gray-100"
+            >
+              <div className="p-8">
+                <div className="flex items-center justify-between mb-8">
+                  <div>
+                    <h3 className="text-3xl font-black tracking-tight">Urgent Food Report</h3>
+                    <p className="text-xs font-medium text-gray-400 tracking-tight mt-1">Report spoilage, logistical bottlenecks, or urgent NGO resource needs.</p>
+                  </div>
+                  <button 
+                    onClick={() => setIsReportModalOpen(false)}
+                    className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:text-black transition-colors"
+                  >
+                    <X size={20} />
+                  </button>
+                </div>
+
+                {reportSuccess ? (
+                  <motion.div 
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="py-12 text-center space-y-4"
+                  >
+                    <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                      <CheckCircle size={32} />
+                    </div>
+                    <h4 className="text-xl font-black">Request submitted successfully.</h4>
+                    <p className="text-sm font-medium text-gray-400">Nearby partners and logistics coordinators have been notified via FoodLens AI.</p>
+                    <div className="pt-6">
+                       <Button onClick={() => { setIsReportModalOpen(false); setReportSuccess(false); }} className="w-full h-14 rounded-2xl bg-black font-black uppercase tracking-widest text-[10px]">Close Modal</Button>
+                    </div>
+                  </motion.div>
+                ) : (
+                  <form onSubmit={handleRequestRedistribution} className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Request Category</Label>
+                        <Select 
+                          value={reportForm.type}
+                          onValueChange={(v) => setReportForm({...reportForm, type: v})}
+                        >
+                          <SelectTrigger className="rounded-xl border-gray-100 bg-gray-50/50 h-12 focus:ring-black">
+                            <SelectValue placeholder="Select type" />
+                          </SelectTrigger>
+                          <SelectContent className="bg-white border-gray-100 rounded-xl shadow-2xl">
+                            {['Cooked Meals', 'Bakery Surplus', 'Fresh Produce', 'Logistics Issue', 'NGO Urgent Request', 'Surplus Alert'].map(type => (
+                              <SelectItem key={type} value={type}>{type}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Location Name</Label>
+                        <div className="relative group">
+                          <Input 
+                            required
+                            value={reportForm.location_name}
+                            onChange={(e) => {
+                              setReportForm({...reportForm, location_name: e.target.value});
+                              handleSearchLocation(e.target.value);
+                            }}
+                            className="rounded-xl border-gray-100 bg-gray-50/50 h-12 pl-4 pr-24 focus:ring-black" 
+                            placeholder="e.g. Ward 12, Main Market" 
+                          />
+                          <button 
+                            type="button"
+                            disabled={isLocating}
+                            onClick={() => detectUserLocation(true)}
+                            className={`absolute right-2 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase tracking-widest transition-colors ${isLocating ? 'text-blue-500 animate-pulse' : 'text-emerald-600 hover:text-emerald-700'} ${isLocating ? 'cursor-not-allowed opacity-50' : ''}`}
+                          >
+                            {isLocating ? 'Locating...' : (reportForm.latitude ? 'GPS Fixed' : 'Use GPS')}
+                          </button>
+                          
+                          <AnimatePresence>
+                            {searchResults.length > 0 && (
+                              <motion.div 
+                                initial={{ opacity: 0, scale: 0.95 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.95 }}
+                                className="absolute top-full left-0 right-0 z-[1000] mt-2 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden max-h-48 overflow-y-auto no-scrollbar"
+                              >
+                                {searchResults.map((result, idx) => (
+                                  <button
+                                    key={idx}
+                                    type="button"
+                                    onClick={() => selectSearchLocation(result)}
+                                    className="w-full px-4 py-3 text-left hover:bg-gray-50 flex items-center gap-3 transition-colors border-b border-gray-50 last:border-none"
+                                  >
+                                    <MapPin size={12} className="text-emerald-500 shrink-0" />
+                                    <div className="overflow-hidden">
+                                      <p className="text-[10px] font-black text-gray-800 truncate">{result.display_name.split(',')[0]}</p>
+                                      <p className="text-[8px] font-bold text-gray-400 truncate">{result.display_name}</p>
+                                    </div>
+                                  </button>
+                                ))}
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Severity Level</Label>
+                      <div className="flex gap-2">
+                        {['Low', 'Medium', 'High', 'Critical'].map(lvl => (
+                          <button 
+                            key={lvl}
+                            type="button"
+                            onClick={() => setReportForm({...reportForm, severity: lvl})}
+                            className={`flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all ${
+                              reportForm.severity === lvl ? (
+                                lvl === 'Low' ? 'border-emerald-500 bg-emerald-50 text-emerald-600' :
+                                lvl === 'Medium' ? 'border-amber-500 bg-amber-50 text-amber-600' :
+                                lvl === 'High' ? 'border-orange-500 bg-orange-50 text-orange-600' :
+                                'border-rose-500 bg-rose-50 text-rose-600'
+                              ) : 'border-gray-100 bg-gray-50/50 text-gray-400'
+                            }`}
+                          >
+                            {lvl}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Minimal Upload Section */}
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Upload Evidence</Label>
+                      <div className="relative border-2 border-dashed border-gray-100 rounded-2xl p-6 flex flex-col items-center justify-center bg-gray-50/50 hover:bg-gray-50 transition-colors cursor-pointer group">
+                        <input 
+                          type="file" 
+                          accept="image/*"
+                          className="absolute inset-0 opacity-0 cursor-pointer"
+                          onChange={(e) => setReportForm({...reportForm, image: e.target.files?.[0] || null})}
+                        />
+                        {reportForm.image ? (
+                           <div className="flex items-center gap-2">
+                             <Check size={16} className="text-emerald-500" />
+                             <span className="text-[10px] font-black uppercase text-gray-600">{reportForm.image.name}</span>
+                           </div>
+                        ) : (
+                          <>
+                            <Plus size={20} className="text-gray-300 group-hover:text-black mb-2" />
+                            <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Add report/evidence photo</p>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Issue Description</Label>
+                      <Textarea 
+                        required
+                        value={reportForm.description}
+                        onChange={(e) => setReportForm({...reportForm, description: e.target.value})}
+                        className="rounded-xl border-gray-100 bg-gray-50/50 min-h-[100px] p-4 text-sm focus:ring-black" 
+                        placeholder="Describe the food status or logistics issue in detail..." 
+                      />
+                    </div>
+
+                    <div className="flex gap-3 pt-4">
+                      <Button variant="outline" type="button" onClick={() => setIsReportModalOpen(false)} className="flex-1 py-6 h-auto font-black uppercase tracking-widest text-[10px] rounded-2xl">Cancel</Button>
+                      <Button 
+                        disabled={isReporting}
+                        type="submit"
+                        className="flex-1 py-6 h-auto bg-black text-white rounded-2xl font-black uppercase tracking-widest text-[10px]"
+                      >
+                        {isReporting ? 'Submitting...' : 'Submit Report'}
+                      </Button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      
