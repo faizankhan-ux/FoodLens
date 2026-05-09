@@ -352,7 +352,7 @@ export function AnimatedLoginPage({ onLoginSuccess }: { onLoginSuccess: () => vo
             <div className="size-8 rounded-lg bg-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
               <Sparkles className="size-4 text-white" />
             </div>
-            <span>Binify</span>
+            <span>FoodLens</span>
           </div>
         </div>
 
@@ -543,7 +543,7 @@ export function AnimatedLoginPage({ onLoginSuccess }: { onLoginSuccess: () => vo
               <Input
                 id="email"
                 type="email"
-                placeholder="admin@binify.ai"
+                placeholder="admin@foodlens.ai"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 onFocus={() => setIsTyping(true)}
@@ -611,7 +611,7 @@ export function AnimatedLoginPage({ onLoginSuccess }: { onLoginSuccess: () => vo
           </div>
 
           <div className="text-center text-xs font-bold text-gray-400 mt-12 tracking-wide uppercase">
-            New to Binify?{" "}
+            New to FoodLens?{" "}
             <a href="#" className="text-black font-black hover:underline underline-offset-4">Join Now</a>
           </div>
         </div>

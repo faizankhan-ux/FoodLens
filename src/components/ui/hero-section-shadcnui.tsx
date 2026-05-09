@@ -37,7 +37,7 @@ export function HeroSection({ onStart }: HeroSectionProps) {
       <motion.div variants={itemVariants} className="mb-4">
         <span className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-4 py-1.5 text-sm font-medium text-gray-600">
           <Sparkles className="h-4 w-4 text-black" />
-          Binify Global Launch 2026
+          FoodLens Global Launch 2026
         </span>
       </motion.div>
 

@@ -25,13 +25,14 @@ app.post('/api/classify', async (req, res) => {
     console.log(`Processing image: ${mimeType || 'image/jpeg'} (${Math.round(image.length / 1024)} KB)`);
 
     const prompt = `
-      Analyze this waste image and provide a structured JSON response.
+      Analyze this food surplus image and provide a structured JSON response for redistribution coordination.
       Identify:
-      - waste_type (be specific, e.g., "Crushed PET Bottle")
-      - category (must be one of: "Recyclable Waste", "Food Waste", "E-Waste", "Reusable Goods", "Hazardous Waste")
-      - recyclability (e.g., "High", "Medium", "Low", "None")
-      - estimated_value (e.g., "₹12/kg")
-      - recommended_action (e.g., "Send to Marketplace", "Redistribute to NGO", "Safe Disposal")
+      - food_type (be specific, e.g., "Fresh Vegetable Salad", "Artisan Sourdough Loaves")
+      - food_category (must be one of: "Cooked Meals", "Bakery Items", "Fresh Produce", "Dry Goods", "Dairy & Eggs")
+      - logistics_feasibility (e.g., "High", "Medium", "Low" based on fragility and perishability)
+      - logistics_cost_est (estimated delivery cost, e.g., "₹40 - ₹65")
+      - redistribution_priority (one of: "Urgent (Expires Soon)", "High", "Medium", "Standard")
+      - spoilage_risk (estimated time window, e.g., "4-6 hours", "2 days")
       - confidence (percentage as number, e.g., 92)
 
       Return ONLY the raw JSON object. No markdown, no backticks, no extra text.
@@ -85,7 +86,7 @@ app.post('/api/classify', async (req, res) => {
     }
 
     const analysis = JSON.parse(jsonMatch[0]);
-    console.log('Classification Result:', analysis.waste_type, `(${analysis.confidence}%)`);
+    console.log('Food Analysis Result:', analysis.food_type, `(${analysis.confidence}%)`);
     
     res.json(analysis);
 
@@ -95,11 +96,12 @@ app.post('/api/classify', async (req, res) => {
     
     // Fallback response for UI stability - only used as a last resort
     res.json({
-        waste_type: "Unidentified Material",
-        category: "Recyclable Waste",
-        recyclability: "Medium",
-        estimated_value: "₹5-10/kg",
-        recommended_action: "Manual verification required",
+        food_type: "Unidentified Food Item",
+        food_category: "Cooked Meals",
+        logistics_feasibility: "Medium",
+        logistics_cost_est: "₹50 - ₹100",
+        redistribution_priority: "Medium",
+        spoilage_risk: "Unknown",
         confidence: 45,
         isFallback: true
     });
@@ -107,5 +109,5 @@ app.post('/api/classify', async (req, res) => {
 });
 
 app.listen(port, () => {
-  console.log(`Binify AI Server (Stable v1) running at http://localhost:${port}`);
+  console.log(`FoodLens AI Server (Operational v1) running at http://localhost:${port}`);
 });

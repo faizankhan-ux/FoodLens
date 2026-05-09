@@ -28,11 +28,12 @@ interface FileWithPreview {
   error?: string;
   url?: string;
   analysis?: {
-    waste_type: string;
-    category: string;
-    recyclability: string;
-    estimated_value: string;
-    recommended_action: string;
+    food_type: string;
+    food_category: string;
+    logistics_feasibility: string;
+    logistics_cost_est: string;
+    redistribution_priority: string;
+    spoilage_risk: string;
     confidence: number;
   };
   isAnalyzing?: boolean;
@@ -69,7 +70,7 @@ export default function FileUpload({ onSuccess }: { onSuccess?: () => void }) {
       const filePath = `${fileName}`;
 
       const { data, error } = await supabase.storage
-        .from('waste-images')
+        .from('food-assets')
         .upload(filePath, fileObj.file, {
           cacheControl: '3600',
           upsert: false
@@ -85,12 +86,12 @@ export default function FileUpload({ onSuccess }: { onSuccess?: () => void }) {
 
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        await supabase.from('waste_uploads').insert([{
-          user_id: user.id,
+        await supabase.from('food_listings').insert([{
+          seller_id: user.id,
           image_url: data.path,
           status: 'pending',
-          material_type: 'Unknown',
-          confidence_score: 0
+          food_type: 'Unknown',
+          title: 'AI Analysis Pending'
         }]);
       }
 
@@ -141,7 +142,18 @@ export default function FileUpload({ onSuccess }: { onSuccess?: () => void }) {
 
       if (!response.ok) throw new Error('AI Analysis failed');
 
-      const analysis = await response.json();
+      const analysisResult = await response.json();
+      
+      // Null-safe handling for analysis result
+      const analysis = {
+        food_type: analysisResult?.food_type || 'Unknown Food',
+        food_category: analysisResult?.food_category || 'Perishable',
+        logistics_feasibility: analysisResult?.logistics_feasibility || 'High',
+        logistics_cost_est: analysisResult?.logistics_cost_est || '0.00',
+        redistribution_priority: analysisResult?.redistribution_priority || 'Standard',
+        spoilage_risk: analysisResult?.spoilage_risk || 'Low',
+        confidence: analysisResult?.confidence || 0
+      };
 
       setFiles((prev) =>
         prev.map((f) =>
@@ -152,17 +164,16 @@ export default function FileUpload({ onSuccess }: { onSuccess?: () => void }) {
       // Update Supabase with structured result
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        // Find the record we just created or update it
-        // Note: The previous logic inserted a pending record. Let's update it.
+        const servings = parseInt((analysis.logistics_cost_est || '0').replace(/[^0-9.]/g, '')) || 0;
+        
         await supabase
-          .from('waste_uploads')
+          .from('food_listings')
           .update({
-            status: 'completed',
-            material_type: analysis.waste_type,
-            category: analysis.category,
-            estimated_value: analysis.estimated_value,
-            recommended_action: analysis.recommended_action,
-            confidence_score: analysis.confidence
+            status: 'Available',
+            food_type: analysis.food_type,
+            category: analysis.food_category,
+            estimated_servings: servings,
+            description: `Priority: ${analysis.redistribution_priority}. Risk: ${analysis.spoilage_risk}. Feasibility: ${analysis.logistics_feasibility}.`,
           })
           .eq('image_url', storagePath);
           
@@ -436,7 +447,7 @@ export default function FileUpload({ onSuccess }: { onSuccess?: () => void }) {
                       >
                         <div className="flex items-center gap-3">
                           <Loader className="w-4 h-4 animate-spin text-emerald-600" />
-                          <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">AI Material Analysis in Progress...</span>
+                          <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">AI Food Logistics Analysis in Progress...</span>
                         </div>
                       </motion.div>
                     )}
@@ -451,11 +462,11 @@ export default function FileUpload({ onSuccess }: { onSuccess?: () => void }) {
                           <div className="flex items-center justify-between mb-6">
                             <div className="flex items-center gap-3">
                               <div className="w-10 h-10 bg-black rounded-2xl flex items-center justify-center">
-                                <BrainCircuit className="text-white w-5 h-5" />
+                                <Soup className="text-white w-5 h-5" />
                               </div>
                               <div>
-                                <h5 className="font-black text-lg tracking-tight">{file.analysis.waste_type}</h5>
-                                <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest leading-none">AI CLASSIFIED</p>
+                                <h5 className="font-black text-lg tracking-tight">{file.analysis.food_type}</h5>
+                                <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest leading-none">AI ANALYZED</p>
                               </div>
                             </div>
                             <div className="text-right">
@@ -465,27 +476,27 @@ export default function FileUpload({ onSuccess }: { onSuccess?: () => void }) {
                           </div>
 
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                            <div className="p-4 bg-gray-50 rounded-2xl">
+                             <div className="p-4 bg-gray-50 rounded-2xl">
                               <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Category</p>
-                              <p className="text-sm font-black">{file.analysis.category}</p>
+                              <p className="text-sm font-black">{file.analysis.food_category}</p>
                             </div>
                             <div className="p-4 bg-gray-50 rounded-2xl">
-                              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Recyclability</p>
-                              <p className="text-sm font-black text-emerald-600">{file.analysis.recyclability}</p>
+                              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Feasibility</p>
+                              <p className="text-sm font-black text-emerald-600">{file.analysis.logistics_feasibility}</p>
                             </div>
                             <div className="p-4 bg-gray-50 rounded-2xl">
-                              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Scrap Value</p>
-                              <p className="text-sm font-black">{file.analysis.estimated_value}</p>
+                              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Logistics Est.</p>
+                              <p className="text-sm font-black">{file.analysis.logistics_cost_est}</p>
                             </div>
                             <div className="p-4 bg-gray-50 rounded-2xl">
-                              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Next Step</p>
-                              <p className="text-sm font-black text-blue-600">{file.analysis.recommended_action}</p>
+                              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Priority</p>
+                              <p className="text-sm font-black text-blue-600">{file.analysis.redistribution_priority}</p>
                             </div>
                           </div>
 
                           <div className="flex gap-3">
                             <button className="flex-1 bg-black text-white py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-gray-900 transition-colors flex items-center justify-center gap-2">
-                              Send to Marketplace <ChevronRight size={14} />
+                              List for Redistribution <ChevronRight size={14} />
                             </button>
                             <button className="px-6 border border-gray-100 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-gray-50 transition-colors">
                               Details

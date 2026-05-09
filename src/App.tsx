@@ -41,7 +41,9 @@ import {
   X,
   ChevronRight,
   User,
-  Plus
+  Plus,
+  Soup,
+  ScanSearch
 } from 'lucide-react';
 
 import { Footer7 } from './components/ui/footer-7';
@@ -50,6 +52,7 @@ import { CinematicFooter } from './components/ui/motion-footer';
 import { FAQAccordionBlock } from './components/ui/faq-accordion-block-shadcnui';
 import { HeroSection } from './components/ui/hero-section-shadcnui';
 import { Dashboard } from './components/Dashboard';
+import { Onboarding } from './components/Onboarding';
 import { Cta4 } from './components/ui/cta-4';
 import { AnimatedLoginPage } from './components/ui/animated-characters-login-page';
 import { Hero as CreativeHero } from './components/Hero';
@@ -171,7 +174,7 @@ const Navbar = ({ onEnterApp }: { onEnterApp: () => void }) => {
       <div className="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between">
         <div className="flex items-center gap-8">
           <a href="/" className="text-xl font-bold tracking-tighter flex items-center gap-2 uppercase">
-            <Recycle size={20} className="text-emerald-500" /> Binify
+            {Soup ? <Soup size={20} className="text-emerald-500" /> : null} FoodLens
           </a>
           <div className="hidden lg:flex items-center gap-1">
             {navLinks.map((link) => (
@@ -227,23 +230,23 @@ const Hero = ({ onEnterApp }: { onEnterApp: () => void }) => (
     <div className="grid lg:grid-cols-2 gap-12 items-center">
       <div className="text-left">
         <Badge className="mb-6 bg-emerald-50 text-emerald-700 border-emerald-100 flex items-center gap-2 w-fit">
-          <Leaf size={12} /> AI Waste Classifier Beta <ChevronRight size={12} className="ml-1" />
+          <Soup size={12} /> AI Food Logistics Beta <ChevronRight size={12} className="ml-1" />
         </Badge>
         <h1 className="text-5xl md:text-7xl font-black mb-6 leading-[1.1] tracking-tighter">
-          Transforming Waste Into <span className="text-emerald-600">Intelligent Value.</span>
+          Ending Hunger with <span className="text-emerald-600">Intelligent Logistics.</span>
         </h1>
         <p className="text-gray-500 text-lg mb-10 max-w-[500px] leading-relaxed font-semibold">
-          AI-powered circular economy platform for waste classification, food redistribution, recycling marketplaces, and sustainability analytics.
+          AI-powered redistribution OS connecting restaurants and food providers with nearby NGOs through real-time logistics coordination.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 w-fit mb-8 relative z-20">
           <button 
             onClick={onEnterApp}
             className="bg-black text-white px-6 py-3.5 rounded-xl font-black flex items-center justify-center gap-2 hover:bg-gray-800 transition-all uppercase tracking-widest text-[10px] shadow-xl shadow-black/20"
           >
-            Start Recycling
+            Start Redistribution
           </button>
         </div>
-        <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest">Powered by Binify Intelligent Engine</p>
+        <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest">Powered by FoodLens Logistics Engine</p>
       </div>
 
       <div className="relative w-full aspect-square flex items-center justify-center lg:scale-110">
@@ -296,33 +299,33 @@ const Stats = () => (
 const HowItWorks = () => (
   <Section id="features" className="bg-gray-50/50">
     <div className="text-center mb-16 px-4">
-      <Badge className="mb-4 bg-white px-4 py-1.5 border-gray-100 uppercase tracking-[0.2em] font-black text-[9px] text-gray-400">The Binify Ecosystem</Badge>
-      <h2 className="text-4xl md:text-6xl font-bold mb-6 tracking-tighter leading-tight">Smart. Circular. Impactful.</h2>
+      <Badge className="mb-4 bg-white px-4 py-1.5 border-gray-100 uppercase tracking-[0.2em] font-black text-[9px] text-gray-400">The FoodLens Ecosystem</Badge>
+      <h2 className="text-4xl md:text-6xl font-bold mb-6 tracking-tighter leading-tight">Fresh. Fast. Equitable.</h2>
       <p className="text-gray-400 text-lg max-w-[600px] mx-auto font-medium">
-        Our AI detects waste categories, optimizes redistribution logistics, and tracks environmental impact in real-time.
+        Our AI detects food categories, optimizes redistribution logistics, and tracks social impact in real-time.
       </p>
     </div>
 
     <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-8">
       {[
         { 
-          title: 'AI Waste Classification', 
-          desc: "Upload waste images. AI extracts material types, recycling categories, and market value instantly.",
-          icon: <Box className="h-6 w-6" />
+          title: 'AI Food Analysis', 
+          desc: "Upload surplus images. AI extracts food types, portion counts, and logistics feasibility instantly.",
+          icon: <ScanSearch className="h-6 w-6" />
         },
         { 
-          title: 'Food Redistribution', 
-          desc: "A smart network connecting surplus food from restaurants to NGOs and community kitchens.",
+          title: 'Logistics Network', 
+          desc: "A smart network connecting surplus food from donors to NGOs and community hubs.",
           icon: <Truck className="h-6 w-6" />
         },
         { 
-          title: 'Scrap Marketplace', 
-          desc: "Sell your recyclables at fair market prices to verified scrap dealers and processing plants.",
-          icon: <Scale className="h-6 w-6" />
+          title: 'Redistribution Feed', 
+          desc: "Claim bulk food donations and coordinate delivery with verified logistics partners.",
+          icon: <Activity className="h-6 w-6" />
         },
         { 
-          title: 'Sustainability Analytics', 
-          desc: "Track your environmental footprint with detailed metrics on CO2 saved and waste diverted.",
+          title: 'Impact Intelligence', 
+          desc: "Track your social footprint with detailed metrics on meals served and CO2 emissions prevented.",
           icon: <TrendingDown className="h-6 w-6" />
         }
       ].map((item, i) => (
@@ -349,10 +352,10 @@ const HowItWorks = () => (
 const Benefits = () => (
   <Section id="how-it-works" className="bg-white">
     <div className="text-center mb-16 px-4">
-      <Badge className="mb-4 bg-gray-50 uppercase tracking-widest font-black text-[9px] px-4 py-2">The Binify Edge</Badge>
-      <h2 className="text-4xl md:text-6xl font-black mb-6 tracking-tighter">Why trust Binify?</h2>
+      <Badge className="mb-4 bg-gray-50 uppercase tracking-widest font-black text-[9px] px-4 py-2">The FoodLens Edge</Badge>
+      <h2 className="text-4xl md:text-6xl font-black mb-6 tracking-tighter">Why trust FoodLens?</h2>
       <p className="text-gray-400 text-lg max-w-[600px] mx-auto font-medium">
-        We've engineered the perfect balance between waste efficiency and environmental stewardship.
+        We've engineered the perfect balance between logistics efficiency and community stewardship.
       </p>
     </div>
 
@@ -364,22 +367,22 @@ const Benefits = () => (
         transition={{ duration: 0.6, delay: 0.1 }}
       >
         <Card className="p-10 border-none shadow-2xl shadow-black/5 bg-white hover:scale-[1.01] transition-all h-full">
-          <h3 className="text-2xl font-black mb-4 tracking-tighter">AI Waste Detection</h3>
-          <p className="text-gray-400 text-sm mb-10 leading-relaxed font-bold uppercase tracking-widest">Stop guessing what is recyclable. Our AI maps waste material to the perfect disposal or value-creation channel.</p>
+          <h3 className="text-2xl font-black mb-4 tracking-tighter">AI Food Analysis</h3>
+          <p className="text-gray-400 text-sm mb-10 leading-relaxed font-bold uppercase tracking-widest">Stop guessing what is edible. Our AI maps surplus food to the perfect NGO or community hub instantly.</p>
           <div className="bg-gray-50 rounded-[2rem] border border-gray-100 p-8">
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-6 font-black">Impact Categories</p>
             <div className="space-y-4">
               <div>
                 <div className="bg-white border border-gray-200 p-4 rounded-2xl text-[10px] font-black uppercase tracking-widest flex justify-between items-center shadow-sm text-emerald-600">
-                  RECYCLABLE TRACE <Sprout size={14} className="text-emerald-500" />
+                  FOOD TRACE <Sprout size={14} className="text-emerald-500" />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-white border border-gray-200 p-4 rounded-2xl text-[10px] font-black uppercase tracking-widest flex justify-between items-center shadow-sm">
-                  COMPOST <Leaf size={14} className="text-amber-500" />
+                  FRESH <Leaf size={14} className="text-amber-500" />
                 </div>
-                <div className="bg-white border border-gray-200 p-4 rounded-2xl text-[10px] font-black uppercase tracking-widest flex justify-between items-center shadow-sm">
-                  RESIDUAL <Trash size={14} className="text-rose-500" />
+                <div className="bg-white border border-gray-200 p-4 rounded-2xl text-[10px] font-black uppercase tracking-widest flex justify-between items-center shadow-sm text-rose-500">
+                  EXPIRED <Activity size={14} className="text-rose-500" />
                 </div>
               </div>
             </div>
@@ -394,8 +397,8 @@ const Benefits = () => (
         transition={{ duration: 0.6, delay: 0.2 }}
       >
         <Card className="p-10 border-none shadow-2xl shadow-black/5 bg-white hover:scale-[1.01] transition-all h-full">
-          <h3 className="text-2xl font-black mb-4 tracking-tighter">Real-time Eco Impact</h3>
-          <p className="text-gray-400 text-sm mb-10 leading-relaxed font-bold uppercase tracking-widest">Sustainability data is better when visual. We convert kilograms of waste into a clean, vertical environment story.</p>
+          <h3 className="text-2xl font-black mb-4 tracking-tighter">Real-time Social Impact</h3>
+          <p className="text-gray-400 text-sm mb-10 leading-relaxed font-bold uppercase tracking-widest">Redistribution data is better when visual. We convert kilograms of surplus into a clean, vertical community story.</p>
           <div className="bg-gray-50 rounded-[2rem] border border-gray-100 p-8 relative overflow-hidden">
             <div className="flex bg-white p-5 rounded-2xl shadow-xl border border-gray-100 items-center gap-5">
               <div className="w-12 h-12 bg-emerald-600 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-lg shadow-emerald-200">
@@ -403,7 +406,7 @@ const Benefits = () => (
               </div>
               <div>
                 <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-1">Impact Registered</p>
-                <p className="text-xs font-black tracking-tight">"45kg Waste Diverted, 12kg CO2 saved."</p>
+                <p className="text-xs font-black tracking-tight">"450 Meals Rescued, 120kg CO2 saved."</p>
               </div>
             </div>
             <div className="mt-8 flex gap-3">
@@ -420,13 +423,13 @@ const Benefits = () => (
         transition={{ duration: 0.6, delay: 0.3 }}
       >
         <Card className="p-10 border-none shadow-2xl shadow-black/5 bg-white hover:scale-[1.01] transition-all h-full">
-          <h3 className="text-2xl font-black mb-4 tracking-tighter">Economic Value Insights</h3>
-          <p className="text-gray-400 text-sm mb-10 leading-relaxed font-bold uppercase tracking-widest">Convert waste into revenue. AI checks market rates to suggest the best time to sell your recyclables.</p>
+          <h3 className="text-2xl font-black mb-4 tracking-tighter">Logistics Network Insights</h3>
+          <p className="text-gray-400 text-sm mb-10 leading-relaxed font-bold uppercase tracking-widest">Convert surplus into impact. AI checks route efficiency to suggest the best time to coordinate your donations.</p>
           <div className="bg-gray-50 rounded-[2rem] border border-gray-100 p-8">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-4">
                 <div className="w-8 h-4 bg-emerald-500 rounded-full relative"><div className="absolute right-0.5 top-0.5 w-3 h-3 bg-white rounded-full transition-all" /></div>
-                <span className="text-[10px] font-black uppercase tracking-widest">Market Feed Active</span>
+                <span className="text-[10px] font-black uppercase tracking-widest">Logistics Feed Active</span>
               </div>
             </div>
             <div className="grid grid-cols-5 gap-2">
@@ -449,7 +452,7 @@ const Benefits = () => (
         transition={{ duration: 0.6, delay: 0.4 }}
       >
         <Card className="p-10 border-none shadow-2xl shadow-black/5 bg-white hover:scale-[1.01] transition-all h-full">
-          <h3 className="text-2xl font-black mb-4 tracking-tighter">Verified Stakeholder Network</h3>
+          <h3 className="text-2xl font-black mb-4 tracking-tighter">Verified Donor Network</h3>
           <p className="text-gray-400 text-sm mb-10 leading-relaxed font-bold uppercase tracking-widest">Connect with certified partners through an encrypted channel, sharing logs and updates instantly when needed.</p>
           <div className="bg-gray-50 rounded-[2rem] border border-gray-100 p-8 flex items-center justify-center">
             <div className="bg-white p-5 rounded-2xl shadow-xl border border-gray-100 flex items-center gap-5 w-full">
@@ -473,13 +476,13 @@ const MoreFeatures = () => (
     </div>
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
       {[
-        { icon: <Box size={20} />, title: 'Waste Classifier' },
+        { icon: <Box size={20} />, title: 'Food Analyzer' },
         { icon: <Clock size={20} />, title: 'Impact Timeline' },
-        { icon: <ShieldCheck size={20} />, title: 'Stakeholder Logic' },
-        { icon: <ShieldCheck size={20} />, title: 'ESG / ISO Ready' },
+        { icon: <ShieldCheck size={20} />, title: 'NGO Logic' },
+        { icon: <ShieldCheck size={20} />, title: 'Social Ready' },
         { icon: <BrainCircuit size={20} />, title: 'Impact Indicators' },
-        { icon: <BrainCircuit size={20} />, title: 'AI Eco Summaries' },
-        { icon: <Activity size={20} />, title: 'Material Extraction' },
+        { icon: <BrainCircuit size={20} />, title: 'AI Logistics Summaries' },
+        { icon: <Activity size={20} />, title: 'Surplus Extraction' },
         { icon: <QrCode size={20} />, title: 'Smart Batching' },
       ].map((item, i) => (
         <motion.div
@@ -504,37 +507,37 @@ const MoreFeatures = () => (
 const Testimonials = () => {
   const testimonials = [
     {
-      text: "Binify turned our restaurant's food waste into a social mission. We redistributed 500 meals to local NGOs last month alone.",
+      text: "FoodLens turned our restaurant's food waste into a social mission. We redistributed 500 meals to local NGOs last month alone.",
       image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=150&h=150",
       name: "Chef Maria Santos",
       role: "Restaurant Owner",
     },
     {
-      text: "As a scrap dealer, the Binify marketplace connected me with high-quality sorted materials. The AI classification saves us hours of manual sorting.",
+      text: "As an NGO director, the FoodLens feed connects us with high-quality surplus. The AI analysis saves us hours of manual logging.",
       image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=150&h=150",
       name: "Ahmed Raza",
-      role: "Certified Recycler",
+      role: "Certified NGO Coordinator",
     },
     {
-      text: "Finally, an app that makes recycling easy. I can sell my household cardboard and plastic and see exactly how many trees I've saved.",
+      text: "Finally, an app that makes food rescue easy. I can donate our surplus bakery items and see exactly how many people I've helped.",
       image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=150&h=150",
       name: "Sarah Chen",
       role: "Sustainability Enthusiast",
     },
     {
-      text: "Binify's analytics provided the transparency our NGO needed to report our environmental impact to donors accurately.",
+      text: "FoodLens's analytics provided the transparency our NGO needed to report our community impact to donors accurately.",
       image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=150&h=150",
       name: "Robert Miller",
       role: "NGO Director",
     },
     {
-      text: "The waste classification AI is incredibly accurate. It even picks up on material types that are hard to distinguish with the naked eye.",
+      text: "The food analysis AI is incredibly accurate. It even picks up on portion sizes that are hard to estimate during busy shifts.",
       image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=150&h=150",
       name: "Dr. Elena Volkov",
-      role: "Sustainability Researcher",
+      role: "Food Logistics Researcher",
     },
     {
-      text: "Integrating Binify into our campus waste management has reduced our landfill contributions by 40%.",
+      text: "Integrating FoodLens into our campus dining services has reduced our edible waste by 40%.",
       image: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=150&h=150",
       name: "Kevin Park",
       role: "University Facilities",
@@ -576,7 +579,7 @@ const AppStore = () => (
           <Badge className="mb-6 bg-white border-gray-100 uppercase tracking-[0.2em] font-black text-[9px] px-4 py-2">Ecosystem</Badge>
           <h2 className="text-4xl md:text-5xl font-black mb-6 tracking-tighter">Sync with your ESG goals</h2>
           <p className="text-gray-400 text-lg mb-8 leading-relaxed font-medium">
-            Binify works with all modern sustainability reporting and waste management platforms through secure, standardized interfaces.
+            FoodLens works with all modern social impact platforms through secure, standardized interfaces.
           </p>
         </motion.div>
         <motion.div 
@@ -611,16 +614,16 @@ const AppStore = () => (
 
 const FinalCTA = ({ onEnterApp }: { onEnterApp: () => void }) => (
   <Cta4
-    title="Your waste, valued."
-    description="Experience the future of the circular economy. Get your eco-impact dashboard and start redistribution today."
+    title="Surplus, solved."
+    description="Experience the future of redistribution. Get your social impact dashboard and start coordinating today."
     buttonText="Enter Portal"
     buttonOnClick={onEnterApp}
     items={[
-      "AI Waste Classification",
-      "Food Redistribution Network",
-      "Scrap Marketplace",
-      "Eco Impact Tracking",
-      "Secure Sustainability Analytics"
+      "AI Food Analysis",
+      "Logistics Network",
+      "Redistribution Feed",
+      "Social Impact Tracking",
+      "Secure Redistribution Analytics"
     ]}
   />
 );
@@ -682,7 +685,7 @@ export default function App() {
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
       if (session) {
-        setView('dashboard');
+        checkOnboarding(session.user.id);
       } else {
         setView('landing');
       }
@@ -691,6 +694,29 @@ export default function App() {
     return () => subscription.unsubscribe();
   }, []);
 
+  const [isOnboarding, setIsOnboarding] = useState(false);
+
+  const checkOnboarding = async (userId: string) => {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('onboarding_completed')
+      .eq('id', userId)
+      .single();
+    
+    if (data?.onboarding_completed) {
+      setView('dashboard');
+      setIsOnboarding(false);
+    } else {
+      setIsOnboarding(true);
+    }
+  };
+
+  useEffect(() => {
+    if (session) {
+      checkOnboarding(session.user.id);
+    }
+  }, [session]);
+
   // Reset scroll to top when view changes
   useEffect(() => {
     window.scrollTo({
@@ -698,7 +724,7 @@ export default function App() {
       left: 0,
       behavior: 'instant'
     });
-  }, [view]);
+  }, [view, isOnboarding]);
 
   return (
     <AnimatePresence mode="wait">
@@ -735,12 +761,16 @@ export default function App() {
       )}
       {session && (
         <motion.div
-          key="dashboard"
+          key={isOnboarding ? "onboarding" : "dashboard"}
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
         >
-          <Dashboard />
+          {isOnboarding ? (
+            <Onboarding onComplete={() => setIsOnboarding(false)} />
+          ) : (
+            <Dashboard />
+          )}
         </motion.div>
       )}
     </AnimatePresence>

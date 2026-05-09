@@ -198,11 +198,11 @@ MagneticButton.displayName = "MagneticButton";
 
 const MarqueeItem = () => (
   <div className="flex items-center space-x-12 px-6">
-    <span>Waste Classification</span> <span className="text-emerald-600">✦</span>
-    <span>Food Redistribution</span> <span className="text-emerald-600">✦</span>
-    <span>Scrap Marketplaces</span> <span className="text-emerald-600">✦</span>
-    <span>ESG Reports</span> <span className="text-emerald-600">✦</span>
-    <span>Impact Monitoring</span> <span className="text-emerald-600">✦</span>
+    <span>AI Food Analysis</span> <span className="text-emerald-600">✦</span>
+    <span>Logistics Network</span> <span className="text-emerald-600">✦</span>
+    <span>Redistribution Feed</span> <span className="text-emerald-600">✦</span>
+    <span>Social Impact</span> <span className="text-emerald-600">✦</span>
+    <span>Hunger Monitoring</span> <span className="text-emerald-600">✦</span>
   </div>
 );
 
@@ -277,7 +277,7 @@ export function CinematicFooter({ onStart }: { onStart?: () => void }) {
             ref={giantTextRef}
             className="footer-giant-bg-text absolute -bottom-[5vh] left-1/2 -translate-x-1/2 whitespace-nowrap z-0 pointer-events-none select-none"
           >
-            BINIFY
+            FOODLENS
           </div>
 
           <div className="absolute top-12 left-0 w-full overflow-hidden border-y border-border/50 bg-white/60 backdrop-blur-md py-4 z-10 -rotate-2 scale-110 shadow-2xl">
@@ -342,14 +342,14 @@ export function CinematicFooter({ onStart }: { onStart?: () => void }) {
 
           <div className="relative z-20 w-full pb-8 px-6 md:px-12 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="text-muted-foreground text-[10px] md:text-xs font-semibold tracking-widest uppercase order-2 md:order-1">
-              © 2026 Binify. All rights reserved.
+              © 2026 FoodLens. All rights reserved.
             </div>
 
             <div className="footer-glass-pill px-6 py-3 rounded-full flex items-center gap-2 order-1 md:order-2 cursor-default border-border/50">
               <span className="text-muted-foreground text-[10px] md:text-xs font-bold uppercase tracking-widest">Driven by</span>
               <span className="animate-footer-heartbeat text-sm md:text-base text-emerald-500">✦</span>
               <span className="text-muted-foreground text-[10px] md:text-xs font-bold uppercase tracking-widest">for the</span>
-              <span className="text-black font-black text-xs md:text-sm tracking-normal ml-1">Planet</span>
+              <span className="text-black font-black text-xs md:text-sm tracking-normal ml-1">People</span>
             </div>
 
             <MagneticButton

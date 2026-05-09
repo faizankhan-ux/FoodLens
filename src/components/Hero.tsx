@@ -12,13 +12,13 @@ import { Button } from "./ui/button";
 
 export const Hero = () => {
   const talkAbout = [
-    "Waste Classification",
     "Food Redistribution",
-    "Scrap Marketplaces",
+    "Logistics Optimization",
+    "NGO Coordination",
     "Impact Analytics",
-    "Material Analysis",
-    "Carbon Monitoring",
-    "Circular Economy",
+    "Surplus Analysis",
+    "Hunger Eradication",
+    "Zero Waste",
   ];
 
   useEffect(() => {
@@ -42,12 +42,12 @@ export const Hero = () => {
             className="mb-6 mt-10 sm:justify-center md:mb-4 md:mt-10"
           >
             <div className="relative flex items-center rounded-full border bg-white/50 backdrop-blur-sm px-3 py-1 text-xs text-black/60 font-black uppercase tracking-widest">
-              Binify: Transforming Waste into Value
+              FoodLens: Ending Hunger with Intelligent Logistics
               <a
                 href="#"
                 className="ml-2 flex items-center font-black text-emerald-600"
               >
-                GO GREEN <span className="ml-1">→</span>
+                RESCUE FOOD <span className="ml-1">→</span>
               </a>
             </div>
           </motion.div>
@@ -77,8 +77,8 @@ export const Hero = () => {
                   className="text-emerald-500 absolute -bottom-5 -right-5 h-10 w-10"
                 />
                 <span>
-                   Waste Into <br/>
-                  <span className="text-emerald-600">Intelligent Value.</span>
+                   Ending Hunger <br/>
+                  <span className="text-emerald-600">Through Logistics.</span>
                 </span>
               </h1>
               <div className="flex items-center mt-4 justify-center gap-1">
@@ -86,7 +86,7 @@ export const Hero = () => {
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75"></span>
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
                 </span>
-                <p className="text-[10px] font-black uppercase tracking-widest text-emerald-500">Circular Engine Active</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-emerald-500">Logistics Engine Active</p>
               </div>
             </motion.div>
 
@@ -96,8 +96,8 @@ export const Hero = () => {
               transition={{ duration: 0.6, delay: 0.4 }}
               className="mt-8 text-2xl md:text-2xl font-black tracking-tight"
             >
-              Turn complex waste streams into{" "}
-              <span className="text-emerald-600">Economic Opportunities</span>
+              Turn surplus food into{" "}
+              <span className="text-emerald-600">Social Opportunities</span>
             </motion.h2>
 
             <motion.div 

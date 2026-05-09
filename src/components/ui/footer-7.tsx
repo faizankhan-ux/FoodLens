@@ -1,5 +1,5 @@
 import React from "react";
-import { Facebook, Instagram, Linkedin, Twitter, Recycle } from "lucide-react";
+import { Facebook, Instagram, Linkedin, Twitter, Soup } from "lucide-react";
 
 interface Footer7Props {
   logo?: {
@@ -29,17 +29,17 @@ const defaultSections = [
   {
     title: "Platform",
     links: [
-      { name: "Waste Classifier", href: "#" },
-      { name: "Marketplace", href: "#" },
-      { name: "Redistribution", href: "#" },
-      { name: "HeatMap", href: "#" },
+      { name: "AI Food Analysis", href: "#" },
+      { name: "Redistribution Feed", href: "#" },
+      { name: "Requests & Deliveries", href: "#" },
+      { name: "Live Food Map", href: "#" },
     ],
   },
   {
     title: "Company",
     links: [
       { name: "Our Mission", href: "#" },
-      { name: "ESG Goals", href: "#" },
+      { name: "Social Goals", href: "#" },
       { name: "Impact Report", href: "#" },
       { name: "Careers", href: "#" },
     ],
@@ -70,13 +70,13 @@ const defaultLegalLinks = [
 export const Footer7 = ({
   logo = {
     url: "/",
-    alt: "Binify",
-    title: "Binify",
+    alt: "FoodLens",
+    title: "FoodLens",
   },
   sections = defaultSections,
-  description = "Binify is transforming waste into reusable economic value through intelligent AI-powered redistribution systems.",
+  description = "FoodLens is ending hunger through intelligent AI-powered food redistribution and logistics systems.",
   socialLinks = defaultSocialLinks,
-  copyright = `© ${new Date().getFullYear()} Binify. All rights reserved.`,
+  copyright = `© ${new Date().getFullYear()} FoodLens. All rights reserved.`,
   legalLinks = defaultLegalLinks,
 }: Footer7Props) => {
   return (
@@ -87,7 +87,7 @@ export const Footer7 = ({
             {/* Logo */}
             <div className="flex items-center gap-2 lg:justify-start">
               <a href={logo.url} className="flex items-center gap-2">
-                <Recycle className="size-8 text-emerald-600" />
+                <Soup className="size-8 text-emerald-600" />
                 <h2 className="text-xl font-black uppercase tracking-tighter">{logo.title}</h2>
               </a>
             </div>

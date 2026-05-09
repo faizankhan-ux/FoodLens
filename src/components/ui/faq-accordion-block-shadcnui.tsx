@@ -9,32 +9,32 @@ const faqs = [
   {
     question: "Is my organization's data secure?",
     answer:
-      "Yes. We use enterprise-grade AES-256 encryption for all data storage. Binify is built with ESG and ISO 14001 compliance in mind, ensuring your sustainability data is protected and verifiable.",
+      "Yes. We use enterprise-grade AES-256 encryption for all data storage. FoodLens is built with social impact and data privacy compliance in mind, ensuring your redistribution data is protected and verifiable.",
   },
   {
-    question: "How does the AI waste classifier work?",
+    question: "How does the AI food analysis work?",
     answer:
-      "Our AI vision system analyzes material images or data logs to identify purity and contamination levels. This helps in determining the highest economic value for redistribution or recycling.",
+      "Our AI vision system analyzes food images to identify types, portion sizes, and logistics feasibility. This helps in matching surplus with the right NGO partners instantly.",
   },
   {
-    question: "Is Binify free for non-profits?",
+    question: "Is FoodLens free for non-profits?",
     answer:
-      "Yes, verified NGOs and community food banks can access our redistribution network for free to receive surplus assets and food from industrial partners.",
+      "Yes, verified NGOs and community food banks can access our redistribution network for free to receive surplus meals and ingredients from restaurants and donor partners.",
   },
   {
     question: "What happens if a pickup is missed?",
     answer:
-      "Our logistics engine automatically reroutes the next available logistics partner. You can also manually flag missed pickups in your impact dashboard to trigger an immediate audit.",
+      "Our logistics engine automatically reroutes the next available logistics partner. You can also manually flag missed pickups in your social impact dashboard to trigger an immediate audit.",
   },
   {
-    question: "Can I verify my circular impact?",
+    question: "Can I verify my social impact?",
     answer:
-      "Absolutely. Every transaction on Binify is timestamped and recorded, providing you with downloadable Impact Reports and carbon offset certificates for your annual sustainability reporting.",
+      "Absolutely. Every transaction on FoodLens is timestamped and recorded, providing you with downloadable Impact Reports and meal verification certificates for your annual reporting.",
   },
   {
-    question: "How does the AI marketplace match work?",
+    question: "How does the AI logistics engine match work?",
     answer:
-      "Real-time algorithms match your waste output with scrap dealers, recyclers, and non-profits based on material type, location, and market demand, ensuring zero-waste outcomes.",
+      "Real-time algorithms match your surplus output with nearby NGOs and logistics volunteers based on proximity, urgency, and food type, ensuring zero-hunger outcomes.",
   },
 ];
 
