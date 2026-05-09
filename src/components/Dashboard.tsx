@@ -257,24 +257,21 @@ export function Dashboard() {
       title: 'Bulk Surplus Redistributed', 
       type: 'Logistics', 
       desc: '450kg of bakery surplus successfully coordinated with Helping Hands NGO.',
-      status: 'completed' as const,
-      image: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?w=150&h=150&fit=crop'
+      status: 'completed' as const
     },
     { 
       date: 'May 05, 2026', 
       title: 'Fresh Produce Rescued', 
       type: 'Impact', 
       desc: '120kg of organic fruits redistributed to community kitchens via FoodLens network.',
-      status: 'completed' as const,
-      image: 'https://images.unsplash.com/photo-1488459711635-de8296a2d71a?w=150&h=150&fit=crop'
+      status: 'completed' as const
     },
     { 
       date: 'May 08, 2026', 
       title: 'Urgent Redistribution Request', 
       type: 'Coordination', 
       desc: 'NGO Alpha requested urgent pickup of 50 meal servings from Central Kitchen.',
-      status: 'current' as const,
-      image: 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=150&h=150&fit=crop'
+      status: 'current' as const
     },
   ]);
   const [activityFeed, setActivityFeed] = useState<any[]>([
@@ -330,12 +327,12 @@ export function Dashboard() {
   const [isListingModalOpen, setIsListingModalOpen] = useState(false);
   const [listingForm, setListingForm] = useState({
     title: '',
-    description: '',
-    food_type: 'Cooked Meals',
-    category: 'Bakery',
+    food_type: '',
     quantity: '',
-    servings: '',
-    image: null as File | null
+    expiry: '',
+    description: '',
+    location: '',
+    coordinates: null as [number, number] | null
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -346,7 +343,6 @@ export function Dashboard() {
      location_name: '',
      severity: 'Medium',
      description: '',
-     image: null as File | null,
      latitude: null as number | null,
      longitude: null as number | null
    });
@@ -639,41 +635,35 @@ export function Dashboard() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
 
-      let imageUrl = '';
-      if (listingForm.image) {
-        const fileExt = listingForm.image.name.split('.').pop();
-        const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
-        const { data: uploadData, error: uploadError } = await supabase.storage
-          .from('food-assets')
-          .upload(fileName, listingForm.image);
+      // Create listing
+      const { data: listingData, error: listingError } = await supabase
+        .from('food_listings')
+        .insert({
+          donor_id: user.id,
+          title: listingForm.title,
+          food_type: listingForm.food_type,
+          quantity: listingForm.quantity,
+          expiry_hours: parseInt(listingForm.expiry),
+          description: listingForm.description,
+          location_name: listingForm.location,
+          latitude: listingForm.coordinates ? listingForm.coordinates[0] : null,
+          longitude: listingForm.coordinates ? listingForm.coordinates[1] : null,
+          status: 'Available'
+        })
+        .select()
+        .single();
 
-        if (uploadError) throw uploadError;
-        imageUrl = supabase.storage.from('food-assets').getPublicUrl(fileName).data.publicUrl;
-      }
-
-      const { error } = await supabase.from('food_listings').insert([{
-        seller_id: user.id,
-        title: listingForm.title,
-        description: listingForm.description,
-        category: listingForm.category,
-        food_type: listingForm.food_type,
-        quantity: listingForm.quantity,
-        estimated_servings: parseInt(listingForm.servings) || 0,
-        image_url: imageUrl,
-        status: 'Available'
-      }]);
-
-      if (error) throw error;
+      if (listingError) throw listingError;
 
       setIsListingModalOpen(false);
       setListingForm({
         title: '',
         description: '',
-        food_type: 'Cooked Meals',
-        category: 'Bakery',
+        food_type: '',
         quantity: '',
-        servings: '',
-        image: null
+        expiry: '',
+        location: '',
+        coordinates: null
       });
       addNotification("Food listing created successfully!");
     } catch (error: any) {
@@ -800,7 +790,10 @@ export function Dashboard() {
           type: 'Logistics',
           desc: `${l.quantity} servings coordinated with local partners.`,
           status: 'completed' as const,
-          image: l.image_url || 'https://images.unsplash.com/photo-1593113598332-cd288d649433?w=150&h=150&fit=crop'
+          food_type: l.food_type,
+          quantity: l.quantity,
+          status: l.status,
+          expiry: l.expiry_hours ? `${l.expiry_hours}h` : '6h'
         });
       });
 
@@ -1754,92 +1747,53 @@ export function Dashboard() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Food Category</Label>
-                      <Select 
-                        value={listingForm.category}
-                        onValueChange={(v) => setListingForm({...listingForm, category: v})}
-                      >
-                        <SelectTrigger className="rounded-xl border-gray-100 bg-gray-50/50 h-12 focus:ring-black">
-                          <SelectValue placeholder="Select Category" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-white border-gray-100 rounded-xl shadow-2xl">
-                          {['Cooked Meals', 'Bakery Items', 'Fresh Produce', 'Dry Goods', 'Dairy & Eggs', 'Other Surplus'].map(c => (
-                            <SelectItem key={c} value={c}>{c}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Food Type</Label>
                       <Input 
                         required
                         value={listingForm.food_type}
                         onChange={(e) => setListingForm({...listingForm, food_type: e.target.value})}
                         className="rounded-xl border-gray-100 bg-gray-50/50 h-12 focus:ring-black" 
-                        placeholder="e.g. Mixed Veg Salad, Cakes" 
+                        placeholder="e.g. Cooked Rice" 
                       />
                     </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Quantity (Servings/kg)</Label>
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Quantity</Label>
                       <Input 
                         required
                         value={listingForm.quantity}
                         onChange={(e) => setListingForm({...listingForm, quantity: e.target.value})}
                         className="rounded-xl border-gray-100 bg-gray-50/50 h-12 focus:ring-black" 
-                        placeholder="e.g. 50 servings" 
+                        placeholder="e.g. 50kg" 
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Estimated Servings</Label>
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Expiry (Hours)</Label>
                       <Input 
                         required
                         type="number"
-                        value={listingForm.servings}
-                        onChange={(e) => setListingForm({...listingForm, servings: e.target.value})}
+                        value={listingForm.expiry}
+                        onChange={(e) => setListingForm({...listingForm, expiry: e.target.value})}
                         className="rounded-xl border-gray-100 bg-gray-50/50 h-12 focus:ring-black" 
-                        placeholder="e.g. 50" 
+                        placeholder="e.g. 12" 
                       />
                     </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Redistribution Details</Label>
-                    <Textarea 
+                  <div className="md:col-span-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Operational Description</Label>
+                    <textarea 
                       required
                       value={listingForm.description}
                       onChange={(e) => setListingForm({...listingForm, description: e.target.value})}
-                      className="rounded-xl border-gray-100 bg-gray-50/50 min-h-[100px] p-4 text-sm focus:ring-black" 
-                      placeholder="Describe food quality, dietary info, and expiry window..." 
+                      className="w-full mt-2 rounded-xl border-gray-100 bg-gray-50/50 p-4 h-32 focus:ring-black font-medium text-sm" 
+                      placeholder="Describe the food item, portion sizes, and pickup instructions..." 
                     />
                   </div>
 
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Listing Image</Label>
-                    <div className="relative border-2 border-dashed border-gray-100 rounded-2xl p-8 flex flex-col items-center justify-center bg-gray-50/50 hover:bg-gray-50 transition-colors cursor-pointer group">
-                      <input 
-                        type="file" 
-                        accept="image/*"
-                        className="absolute inset-0 opacity-0 cursor-pointer"
-                        onChange={(e) => setListingForm({...listingForm, image: e.target.files?.[0] || null})}
-                      />
-                      {listingForm.image ? (
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-lg flex items-center justify-center">
-                            <Check size={20} />
-                          </div>
-                          <span className="text-xs font-bold text-gray-600">{listingForm.image.name}</span>
-                        </div>
-                      ) : (
-                        <>
-                          <Plus size={24} className="text-gray-300 group-hover:text-black mb-2" />
-                          <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Click to upload listing photo</p>
-                        </>
-                      )}
-                    </div>
-                  </div>
+
 
                   <div className="flex gap-3 pt-4">
                     <Button
@@ -1880,76 +1834,67 @@ export function Dashboard() {
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
               className="relative w-full max-w-lg bg-white rounded-[32px] shadow-2xl overflow-hidden border border-gray-100"
             >
-              <div className="relative h-64 overflow-hidden">
-                <img 
-                  src={selectedReport.image_url || "https://images.unsplash.com/photo-1593113598332-cd288d649433?w=500&q=80"} 
-                  className="w-full h-full object-cover" 
-                  alt={selectedReport.title} 
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                <button 
-                  onClick={() => setIsDetailModalOpen(false)}
-                  className="absolute top-6 right-6 w-10 h-10 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white hover:bg-white/40 transition-colors"
-                >
-                  <X size={20} />
-                </button>
-                <div className="absolute bottom-6 left-8 right-8">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Badge variant={
-                      selectedReport.severity === 'Critical' ? 'danger' : 
-                      selectedReport.severity === 'High' ? 'warning' : 'primary'
-                    } className="border-none shadow-lg">
-                      {selectedReport.severity} Priority
-                    </Badge>
-                    <span className="text-[10px] font-black text-white/80 uppercase tracking-widest">{selectedReport.status || 'Reported'}</span>
-                  </div>
-                  <h3 className="text-2xl font-black text-white tracking-tight">{selectedReport.title}</h3>
+              <div className="p-8">
+                <div className="flex items-center justify-between mb-6">
+                  <Badge className={`px-4 py-1.5 rounded-full font-black text-[10px] uppercase tracking-widest ${
+                    selectedReport.status === 'Urgent' ? 'bg-rose-500 text-white' : 
+                    selectedReport.status === 'In Progress' ? 'bg-amber-500 text-white' : 
+                    'bg-emerald-500 text-white'
+                  }`}>
+                    {selectedReport.status}
+                  </Badge>
+                  <button 
+                    onClick={() => setIsDetailModalOpen(false)}
+                    className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:text-black transition-colors"
+                  >
+                    <X size={20} />
+                  </button>
                 </div>
-              </div>
-
-              <div className="p-8 space-y-8">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="p-4 bg-gray-50 rounded-2xl">
-                    <div className="flex items-center gap-2 mb-1">
-                      <MapPin size={12} className="text-gray-400" />
-                      <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Location</span>
+                <div className="space-y-8">
+                  <h3 className="text-2xl font-black tracking-tight">{selectedReport.title}</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="p-4 bg-gray-50 rounded-2xl">
+                      <div className="flex items-center gap-2 mb-1">
+                        <MapPin size={12} className="text-gray-400" />
+                        <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Location</span>
+                      </div>
+                      <p className="text-xs font-bold text-gray-800 line-clamp-1">{selectedReport.location_name}</p>
                     </div>
-                    <p className="text-xs font-bold text-gray-800 line-clamp-1">{selectedReport.location_name}</p>
+                    <div className="p-4 bg-gray-50 rounded-2xl">
+                      <div className="flex items-center gap-2 mb-1">
+                        <Calendar size={12} className="text-gray-400" />
+                        <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Reported On</span>
+                      </div>
+                      <p className="text-xs font-bold text-gray-800">
+                        {new Date(selectedReport.created_at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}
+                      </p>
+                    </div>
                   </div>
-                  <div className="p-4 bg-gray-50 rounded-2xl">
-                    <div className="flex items-center gap-2 mb-1">
-                      <Calendar size={12} className="text-gray-400" />
-                      <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Reported On</span>
-                    </div>
-                    <p className="text-xs font-bold text-gray-800">
-                      {new Date(selectedReport.created_at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}
+
+                  <div className="space-y-3">
+                    <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Description & Findings</h4>
+                    <p className="text-sm text-gray-600 leading-relaxed font-medium bg-gray-50/50 p-5 rounded-2xl border border-gray-100">
+                      {selectedReport.description || "No detailed description provided for this report."}
                     </p>
                   </div>
-                </div>
 
-                <div className="space-y-3">
-                  <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Description & Findings</h4>
-                  <p className="text-sm text-gray-600 leading-relaxed font-medium bg-gray-50/50 p-5 rounded-2xl border border-gray-100">
-                    {selectedReport.description || "No detailed description provided for this report."}
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between pt-4 border-t border-gray-50">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center">
-                      <CheckCircle size={16} />
+                  <div className="flex items-center justify-between pt-4 border-t border-gray-50">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center">
+                        <CheckCircle size={16} />
+                      </div>
+                      <div>
+                        <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Resolution Status</p>
+                        <p className="text-xs font-bold text-emerald-600">{selectedReport.status === 'Resolved' ? 'Verified & Cleaned' : 'Pending Verification'}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Resolution Status</p>
-                      <p className="text-xs font-bold text-emerald-600">{selectedReport.status === 'Resolved' ? 'Verified & Cleaned' : 'Pending Verification'}</p>
-                    </div>
+                    <Button 
+                      onClick={() => setIsDetailModalOpen(false)}
+                      className="rounded-xl px-6 py-4 font-black uppercase tracking-widest text-[10px] bg-black text-white"
+                    >
+                      Close Details
+                    </Button>
                   </div>
-                  <Button 
-                    onClick={() => setIsDetailModalOpen(false)}
-                    className="rounded-xl px-6 py-4 font-black uppercase tracking-widest text-[10px] bg-black text-white"
-                  >
-                    Close Details
-                  </Button>
                 </div>
               </div>
             </motion.div>
@@ -1974,22 +1919,20 @@ export function Dashboard() {
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
               className="relative w-full max-w-4xl bg-white rounded-[32px] shadow-2xl overflow-hidden border border-gray-100"
             >
-              <div className="flex flex-col md:flex-row h-full max-h-[90vh] overflow-y-auto no-scrollbar">
-                {/* Left Side: Image */}
-                <div className="md:w-1/2 relative h-64 md:h-auto">
-                  <img 
-                    src={selectedListing.image_url || "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?w=500&q=80"} 
-                    className="w-full h-full object-cover" 
-                    alt={selectedListing.title} 
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-r from-black/20 to-transparent md:hidden" />
-                  <Badge className="absolute top-6 left-6 bg-white/90 backdrop-blur-md text-emerald-600 border-none font-black text-[10px] uppercase tracking-widest shadow-xl">
-                    {selectedListing.food_type || 'Perishable'}
-                  </Badge>
-                </div>
+              <div className="flex flex-col h-full max-h-[90vh] overflow-y-auto no-scrollbar">
+                <div className="p-8">
+                  <div className="flex items-center justify-between mb-6">
+                    <Badge className="bg-emerald-500 text-white px-4 py-1.5 rounded-full font-black text-[10px] uppercase tracking-widest">
+                      {selectedListing.status}
+                    </Badge>
+                    <button 
+                      onClick={() => setIsListingDetailModalOpen(false)}
+                      className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:text-black hover:bg-gray-100 transition-all"
+                    >
+                      <X size={20} />
+                    </button>
+                  </div>
 
-                {/* Right Side: Content */}
-                <div className="md:w-1/2 p-8 md:p-10 flex flex-col">
                   <div className="flex justify-between items-start mb-6">
                     <div>
                       <h3 className="text-3xl font-black tracking-tighter mb-2">{selectedListing.title}</h3>
@@ -1997,12 +1940,6 @@ export function Dashboard() {
                         <Tag size={10} /> {selectedListing.category}
                       </p>
                     </div>
-                    <button 
-                      onClick={() => setIsListingDetailModalOpen(false)}
-                      className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:text-black hover:bg-gray-100 transition-all"
-                    >
-                      <X size={20} />
-                    </button>
                   </div>
 
                   <div className="grid grid-cols-2 gap-6 mb-8">
@@ -2084,28 +2021,22 @@ export function Dashboard() {
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
               className="relative w-full max-w-xl bg-white rounded-[32px] shadow-2xl overflow-hidden border border-gray-100"
             >
-              <div className="relative h-64 overflow-hidden bg-gray-900">
-                <img 
-                  src={selectedClassification.image_url || "https://images.unsplash.com/photo-1593113598332-cd288d649433?w=500&q=80"} 
-                  className="w-full h-full object-contain" 
-                  alt={selectedClassification.food_type} 
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                <button 
-                  onClick={() => setIsClassificationDetailModalOpen(false)}
-                  className="absolute top-6 right-6 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-white hover:bg-white/20 transition-all border border-white/10"
-                >
-                  <X size={20} />
-                </button>
-                <div className="absolute bottom-6 left-8 right-8">
-                  <div className="flex items-center gap-3 mb-2">
+              <div className="p-8 bg-black">
+                <div className="flex items-center justify-between mb-8">
+                  <div className="flex items-center gap-3">
                     <Badge variant="success" className="bg-emerald-500 text-white border-none px-3 shadow-lg">
                       {Math.round((selectedClassification.confidence_score || 0.95) * 100)}% Confidence
                     </Badge>
-                    <span className="text-[10px] font-black text-white/60 uppercase tracking-widest">AI Vision Scan Verified</span>
+                    <span className="text-[10px] font-black text-white/40 uppercase tracking-widest">Neural Logistics Scan</span>
                   </div>
-                  <h3 className="text-3xl font-black text-white tracking-tighter">{selectedClassification.food_type}</h3>
+                  <button 
+                    onClick={() => setIsClassificationDetailModalOpen(false)}
+                    className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white/40 hover:text-white transition-colors"
+                  >
+                    <X size={20} />
+                  </button>
                 </div>
+                <h3 className="text-4xl font-black text-white tracking-tighter">{selectedClassification.food_type}</h3>
               </div>
 
               <div className="p-8 space-y-8 overflow-y-auto max-h-[60vh] no-scrollbar">

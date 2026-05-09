@@ -1,235 +1,503 @@
-# Binify ♻️
-### AI-Powered Circular Economy Platform
+# 🍱 FoodLens — AI Powered Realtime Food Redistribution Network
 
-Transforming waste into reusable economic value through intelligent AI-powered redistribution systems.
+> Intelligent coordination infrastructure for surplus food rescue.
 
 ---
 
 # 🌍 Overview
 
-Binify is an AI-powered sustainability platform designed to build a smarter circular economy ecosystem.
+FoodLens is an AI-powered realtime food redistribution and coordination platform that connects restaurants, food providers, NGOs, shelters, and community kitchens into a live operational ecosystem.
 
-The platform helps users:
-- classify waste using AI
-- redistribute surplus food
-- connect with recyclers & scrap dealers
-- monitor waste hotspots
-- exchange reusable materials
-- track environmental impact
+The platform helps redistribute surplus edible food before expiry using intelligent location-based coordination and realtime operational workflows.
 
-Instead of:
-> **Use → Dump**
+FoodLens is **not a delivery company**.
 
-Binify enables:
-> **Upload → AI Classification → Redistribution → Reuse → Economic Value**
+It is:
+
+- a coordination platform
+- an intelligent redistribution network
+- a realtime food rescue infrastructure
 
 ---
 
-# 🚀 Features
+# 🚨 Problem Statement
 
-## 🤖 AI Waste Classifier
-Upload waste images and automatically classify:
-- recyclable waste
-- food waste
-- e-waste
-- reusable goods
-- hazardous materials
+Large amounts of edible food are wasted daily because:
+
+- Restaurants cannot quickly find nearby NGOs
+- NGOs lack realtime visibility into surplus food availability
+- Coordination is manual and inefficient
+- Food expires before redistribution
+- There is no intelligent operational rescue infrastructure
+
+Existing donation systems are often:
+
+- slow
+- static
+- non-realtime
+- manually coordinated
+- not location-aware
 
 ---
 
-## 🍱 Food Redistribution Network
-Connect restaurants, hostels, NGOs, and shelters to reduce food waste through smart redistribution systems.
+# 💡 Solution
+
+FoodLens creates a realtime operational coordination network where:
+
+1. Restaurants publish surplus food
+2. Nearby NGOs are automatically identified
+3. AI generates intelligent rescue coordination alerts
+4. NGOs accept or reject rescue opportunities
+5. Pickup coordination begins instantly
+6. Food redistribution happens before expiry
+
+---
+
+# 🧠 AI Integration
+
+AI acts as the human coordination intelligence layer of FoodLens.
+
+AI is used for:
+
+- Rescue messaging
+- Urgency analysis
+- Coordination summaries
+- Multilingual alerts
+- Operational prioritization
+- Escalation communication
+
+AI is NOT used for:
+
+- GPS calculations
+- Routing algorithms
+- Distance math
+
+---
+
+# 📍 Example AI Rescue Alert
+
+```text
+Urgent Food Rescue Opportunity Nearby
+
+120 cooked meals are available near Vidyanagar and should be collected within 2 hours.
+
+Estimated travel distance: 2.3 km
+
+Would your organization like to coordinate this redistribution mission?
+```
+
+---
+
+# 👥 User Roles
+
+## 🏪 Donor
+
+Food providers who publish surplus food.
+
+Examples:
+- Restaurants
+- Hotels
+- Bakeries
+- Event Caterers
+- Cafeterias
+
+### Donor Goals
+- Reduce food waste
+- Coordinate redistribution
+- Track NGO responses
+- Monitor rescue operations
+
+---
+
+## 🤝 Acceptor
+
+Organizations that receive and redistribute food.
+
+Examples:
+- NGOs
+- Shelters
+- Orphanages
+- Community Kitchens
+- Food Banks
+
+### Acceptor Goals
+- Discover nearby food opportunities
+- Accept rescue missions
+- Coordinate pickups
+- Track redistribution operations
+
+---
+
+# 🔄 High-Level Workflow
+
+## Donor Flow
+
+```text
+Restaurant Registers
+    ↓
+Publishes Surplus Food
+    ↓
+System Identifies Nearby NGOs
+    ↓
+AI Rescue Alerts Generated
+    ↓
+NGOs Receive Notifications
+    ↓
+NGO Accepts Pickup
+    ↓
+Realtime Coordination Begins
+    ↓
+Redistribution Completed
+```
+
+---
+
+## NGO Flow
+
+```text
+NGO Registers
+    ↓
+Receives Nearby Rescue Opportunities
+    ↓
+Views AI Alerts
+    ↓
+Accepts Rescue Mission
+    ↓
+Pickup Coordination Begins
+    ↓
+Redistribution Completed
+```
+
+---
+
+# 🗺️ Core Features
+
+## 📊 Donor Dashboard
+
+Supply-side operational control center.
 
 ### Features
-- live redistribution tracking
-- spoilage alerts
-- NGO matching
-- pickup scheduling
+- Active food listings
+- NGO responses
+- Expiry monitoring
+- Redistribution tracking
+- Nearby NGO visibility
+- Rescue analytics
 
 ---
 
-## ♻️ Circular Marketplace
-Marketplace for:
-- plastic scrap
-- metal waste
-- reusable electronics
-- furniture
-- books
-- recyclable materials
+## 🚑 NGO Dashboard
 
-### Includes
-- AI price estimation
-- smart dealer matching
-- reuse exchange system
+Response-side rescue coordination center.
+
+### Features
+- Nearby rescue opportunities
+- Active rescue operations
+- Accepted pickups
+- Rescue metrics
+- AI rescue alerts
+- Redistribution history
 
 ---
 
-## 🗺 Waste HeatMap
-Monitor:
-- waste hotspots
-- illegal dumping zones
-- collection efficiency
-- cleanup activity
+## 📍 Live Food Map
 
-Real-time sustainability monitoring dashboard.
+Realtime operational coordination layer.
+
+### Features
+- Nearby NGOs
+- Nearby donors
+- Active food markers
+- Urgent rescue opportunities
+- Rescue zones
+- Operational radius visualization
+
+### Location Intelligence
+Supports:
+- GPS autofetch
+- Manual map selection
+- Search-based location
+- Registered coordinates
 
 ---
 
-## 📊 Sustainability Dashboard
-Track:
-- waste diverted
-- CO₂ saved
-- meals redistributed
-- active pickups
-- environmental impact metrics
+## ⚡ Intelligent NGO Matching
+
+The system intelligently identifies the most suitable NGOs using:
+
+- Location proximity
+- NGO availability
+- Expiry urgency
+- Support capacity
+- Operational radius
 
 ---
 
-# 🛠 Tech Stack
+## 🔔 Realtime Coordination System
+
+Powered by Supabase Realtime.
+
+### Realtime Events
+- New food listings
+- NGO acceptance
+- Pickup scheduling
+- Redistribution completion
+- Escalation alerts
+
+---
+
+## 🚨 Logistics Escalation System
+
+Handles emergency operational coordination.
+
+### Escalation Examples
+- Urgent food expiry
+- NGO pickup delay
+- Cold storage failure
+- Excess food overflow
+- Emergency donation requests
+
+---
+
+# 🏗️ Platform Architecture
+
+FoodLens is a:
+
+> two-sided realtime operational platform.
+
+Each role has:
+- Different dashboard
+- Different workflow
+- Different permissions
+- Different operational visibility
+
+---
+
+# 🛠️ Tech Stack
 
 ## Frontend
-- Next.js
+- React.js
 - Tailwind CSS
 - shadcn/ui
-- Framer Motion
 
 ## Backend
+- Node.js
+- Express.js
+
+## Database & Realtime
 - Supabase
 - PostgreSQL
-- Supabase Auth
-- Supabase Storage
+- Supabase Realtime
 
-## AI
-- Gemini Vision API
-- AI-based waste classification
-- Smart redistribution logic
+## AI Integration
+- OpenRouter API
+- AI Coordination Messaging
+
+## Maps & Location
+- Google Maps API
 
 ## Deployment
 - Vercel
+- Render
+- Supabase
 
 ---
 
-# 📂 Project Structure
+# 🧱 Backend Architecture
 
-```bash
-binify/
-├── app/
-├── components/
-├── lib/
-├── hooks/
-├── public/
-├── styles/
-├── supabase/
-├── utils/
-└── README.md
+## Profiles
+Stores:
+- Role
+- Organization data
+- Coordinates
+- Availability
+
+---
+
+## Food Listings
+Stores:
+- Food details
+- Urgency
+- Expiry information
+- Pickup coordination
+- Donor ownership
+
+---
+
+## Redistribution Requests
+Stores:
+- NGO responses
+- Rescue operations
+- Escalation tracking
+- Request statuses
+
+---
+
+# 📦 Main Modules
+
+## 1. Food Listings
+Restaurants publish surplus food.
+
+### Features
+- Create listing
+- Edit listing
+- Expiry monitoring
+- Urgency tracking
+- Status updates
+
+---
+
+## 2. Nearby Rescue Feed
+NGOs discover nearby rescue opportunities.
+
+### Features
+- Urgency filters
+- Accept/reject actions
+- AI rescue summaries
+- Location-based discovery
+
+---
+
+## 3. Rescue Operations
+Operational rescue management system.
+
+### Features
+- Pickup coordination
+- Rescue scheduling
+- Redistribution tracking
+- Completion monitoring
+
+---
+
+## 4. Live Operational Map
+Realtime map coordination system.
+
+### Features
+- Donor nodes
+- NGO nodes
+- Active rescue markers
+- Pickup navigation
+
+---
+
+# 💰 Revenue Model
+
+## Restaurant Subscription
+Restaurants pay for:
+- Operational dashboard
+- Redistribution automation
+- Analytics
+- Premium coordination tools
+
+---
+
+## Priority Coordination
+Urgent rescue prioritization services.
+
+---
+
+## Enterprise Partnerships
+Partnerships with:
+- Municipalities
+- Food chains
+- Food banks
+
+---
+
+## Logistics Partnerships
+Third-party delivery integrations.
+
+---
+
+# 📈 Why FoodLens Is Strong
+
+FoodLens is:
+
+- Realtime
+- Location intelligent
+- Workflow-driven
+- Operationally realistic
+- AI-assisted
+- Scalable
+
+It solves:
+> coordination inefficiency
+
+—not transportation itself.
+
+---
+
+# 🎬 Demo Flow
+
+## Donor
+
+```text
+Publish Food
+    ↓
+Map Updates Realtime
+    ↓
+AI Alert Generated
 ```
 
 ---
 
-# ⚡ Installation
+## NGO
 
-## Clone Repository
-
-```bash
-git clone https://github.com/your-username/binify.git
-```
-
-## Navigate to Project
-
-```bash
-cd binify
-```
-
-## Install Dependencies
-
-```bash
-npm install
-```
-
-## Setup Environment Variables
-
-Create `.env.local`
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-GEMINI_API_KEY=
+```text
+Receives Rescue Opportunity
+    ↓
+Accepts Mission
+    ↓
+Realtime Coordination Begins
 ```
 
 ---
 
-# ▶️ Run Development Server
+## Final Outcome
 
-```bash
-npm run dev
-```
-
-Open:
-
-```bash
-http://localhost:3000
+```text
+Food Rescued Before Expiry
 ```
 
 ---
 
-# 🧠 AI Workflow
+# 🚀 Future Scope
 
-1. User uploads waste image
-2. AI classifies material
-3. System routes waste intelligently:
-   - food → NGOs
-   - recyclables → scrap dealers
-   - reusable goods → marketplace
-4. Sustainability impact is tracked in real time
-
----
-
-# 📸 Core Modules
-
-| Module | Description |
-|---|---|
-| Dashboard | Sustainability analytics |
-| Waste Classifier | AI waste detection |
-| Food Redistribution | NGO & food rescue network |
-| Circular Marketplace | Recycling & reuse marketplace |
-| Waste HeatMap | Live waste monitoring |
-| Settings | Platform operations controls |
+- WhatsApp Integration
+- Multilingual AI Alerts
+- Municipal Dashboards
+- Predictive Food Rescue Analytics
+- Volunteer Coordination
+- Delivery Partner APIs
+- Food Safety Verification
+- Rescue Heatmaps
 
 ---
 
-# 🎯 Vision
+# 🌱 Mission
 
-Binify aims to digitize and modernize sustainability operations through AI-powered circular economy systems.
-
-The goal is to:
-- reduce landfill waste
-- improve redistribution efficiency
-- create reusable economic ecosystems
-- encourage sustainable participation
+FoodLens aims to reduce food waste and improve food accessibility by building intelligent coordination infrastructure for realtime food rescue.
 
 ---
 
-# 🔮 Future Scope
+# 🏆 Product Identity
 
-- IoT smart bins
-- AI route optimization
-- Carbon credit systems
-- Smart recycling rewards
-- Municipal ESG dashboards
-- Voice-based waste detection
+FoodLens is:
 
----
+> a realtime operational food redistribution coordination network.
 
-# 👥 Team
+It is NOT:
+- a generic donation website
+- a delivery company
+- a static marketplace
 
-Built for:
-# Code Odyssey Hackathon 2026
-
-Domain:
-# AI & Sustainability
+It is:
+> intelligent coordination infrastructure for food rescue.
 
 ---
 
-# 🌱 Final Statement
-
-> “Binify transforms waste into reusable economic value through intelligent AI-powered redistribution systems.”
+# Team : Two Square
+- Rehan M Ansari
+- Faizan Khan
+- Nazhat Afra
+- Afifa Naaz

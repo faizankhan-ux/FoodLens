@@ -120,16 +120,7 @@ export const Hero = () => {
         ></canvas>
       </section>
 
-      {/* Decorative Gradient Background */}
-      <motion.img
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.5 }}
-        transition={{ duration: 1.5 }}
-        className="absolute left-1/2 top-0 -z-20 -translate-x-1/2 w-full max-w-[1512px]"
-        src="https://raw.githubusercontent.com/designali-in/designali/refs/heads/main/apps/www/public/images/gradient-background-top.png"
-        alt=""
-        role="presentation"
-      />
+      <div className="absolute inset-0 -z-20 bg-[radial-gradient(circle_at_50%_0%,rgba(16,185,129,0.05)_0%,transparent_70%)]" />
     </main>
   );
 };

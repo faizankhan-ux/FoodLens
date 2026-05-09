@@ -1,5 +1,4 @@
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/src/components/ui/avatar";
 import { Badge } from "@/src/components/ui/badge";
 import { Card } from "@/src/components/ui/card";
 import { animate, motion, useMotionValue } from "framer-motion";
@@ -15,7 +14,6 @@ interface PartnerData {
   experience: string;
   location: string;
   type: string;
-  img: string;
   description?: string;
 }
 
@@ -95,41 +93,16 @@ export function CardsSlider({ partners }: CardsSliderProps) {
               whileHover={{ y: -10, transition: { duration: 0.3 } }}
             >
               <Card className="group relative h-full overflow-hidden rounded-[2.5rem] border-gray-100 bg-white transition-all duration-500 hover:border-black/5 hover:shadow-2xl hover:shadow-black/5">
-                {/* Image Section */}
-                <div className="relative h-56 overflow-hidden">
-                  <motion.img
-                    src={partner.img}
-                    alt={partner.name}
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-40" />
-
-                  <div className="absolute top-4 left-4">
-                    <Badge
-                      className="bg-white/90 backdrop-blur-md text-black border-none text-[10px] font-black uppercase tracking-widest px-3 py-1 shadow-sm"
-                    >
-                      {partner.specialty}
-                    </Badge>
-                  </div>
-
-                  {partner.rating >= 4.9 && (
-                    <div className="absolute top-4 right-4">
-                      <Badge className="bg-emerald-500 text-white border-none text-[10px] font-black uppercase tracking-widest px-3 py-1 shadow-lg">
-                        Certified
-                      </Badge>
-                    </div>
-                  )}
-
-                  {/* Hover Overlay Action */}
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/20 backdrop-blur-[2px] opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                    <motion.button
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="flex items-center gap-2 rounded-2xl bg-white px-6 py-3 text-[10px] font-black uppercase tracking-widest text-black shadow-xl"
-                    >
-                      Connect Now
-                    </motion.button>
-                  </div>
+                <div className="p-8 pb-0 flex flex-col gap-2">
+                   <div className="flex justify-between items-center">
+                     <Badge className="bg-black text-white border-none text-[10px] font-black uppercase tracking-widest px-3 py-1 shadow-sm">
+                       {partner.specialty}
+                     </Badge>
+                     <div className="flex items-center gap-2">
+                        <div className={`w-2 h-2 rounded-full ${partner.availability === 'Live' ? 'bg-emerald-500' : 'bg-amber-500'} animate-pulse`} />
+                        <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">{partner.availability}</span>
+                     </div>
+                   </div>
                 </div>
 
                 {/* Content Section */}

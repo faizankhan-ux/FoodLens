@@ -233,9 +233,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <div className="w-16 h-16 rounded-[22px] bg-black flex items-center justify-center text-white text-xl font-black shadow-xl shadow-black/20 group-hover:scale-105 transition-transform">
                     {userProfile.organization?.charAt(0) || userProfile.name?.charAt(0)}
                   </div>
-                  <button className="absolute -bottom-1 -right-1 w-7 h-7 bg-emerald-500 rounded-full border-4 border-white flex items-center justify-center shadow-lg hover:scale-110 transition-transform">
-                    <Camera size={12} className="text-white" />
-                  </button>
                 </div>
                 <div>
                   <h3 className="text-sm font-black tracking-tight leading-none truncate w-32">{userProfile.organization}</h3>

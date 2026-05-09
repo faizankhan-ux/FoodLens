@@ -11,7 +11,6 @@ export interface TimelineItem {
   title: string
   description: string
   date?: string
-  image?: string
   status?: "completed" | "current" | "upcoming"
   category?: string
 }
@@ -119,32 +118,14 @@ export function Timeline({ items, className }: TimelineProps) {
               >
                 <div className="flex items-start gap-4 sm:gap-6">
                   <div className="relative flex-shrink-0">
-                    <motion.div
-                      className="relative"
-                      whileHover={{ scale: 1.05 }}
-                      transition={{ duration: 0.2 }}
-                      tabIndex={0}
-                      role="img"
-                      aria-label={`Avatar for ${item.title}`}
-                    >
-                      <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-background shadow-lg relative z-10">
-                        {item.image ? (
-                          <img
-                            src={item.image}
-                            alt={`${item.title} avatar`}
-                            className="w-full h-full object-cover"
-                            loading="lazy"
+                      <div className="relative">
+                        <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-background shadow-lg relative z-10 bg-muted flex items-center justify-center">
+                          <IconComponent 
+                            className="w-5 h-5 sm:w-6 sm:h-6 text-muted-foreground/70" 
+                            aria-hidden="true"
                           />
-                        ) : (
-                          <div className="w-full h-full bg-muted flex items-center justify-center">
-                            <IconComponent 
-                              className="w-5 h-5 sm:w-6 sm:h-6 text-muted-foreground/70" 
-                              aria-hidden="true"
-                            />
-                          </div>
-                        )}
+                        </div>
                       </div>
-                    </motion.div>
                   </div>
 
                   <motion.div

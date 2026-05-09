@@ -285,8 +285,8 @@ const HowItWorks = () => (
     <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-8">
       {[
         { 
-          title: 'AI Food Analysis', 
-          desc: "Upload surplus images. AI extracts food types, portion counts, and logistics feasibility instantly.",
+          title: "Neural Logistics Analysis",
+          desc: "Realtime operational coordination analyzing portion counts, logistics feasibility, and NGO matching instantly.",
           icon: <ScanSearch className="h-6 w-6" />
         },
         { 
@@ -495,26 +495,27 @@ const Testimonials = () => {
       role: "Certified NGO Coordinator",
     },
     {
-      text: "Finally, an app that makes food rescue easy. I can donate our surplus bakery items and see exactly how many people I've helped.",
-      image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=150&h=150",
+      text: "FoodLens has transformed how we manage our surplus. The logistics coordination is seamless and significantly more efficient than our old manual process.",
+      name: "Alex Rivera",
+      role: "Operations Manager",
+    },
+    {
+      text: "The ability to track every meal and its destination has made a huge difference in our sustainability reporting.",
       name: "Sarah Chen",
       role: "Sustainability Enthusiast",
     },
     {
       text: "FoodLens's analytics provided the transparency our NGO needed to report our community impact to donors accurately.",
-      image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=150&h=150",
       name: "Robert Miller",
       role: "NGO Director",
     },
     {
-      text: "The food analysis AI is incredibly accurate. It even picks up on portion sizes that are hard to estimate during busy shifts.",
-      image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=150&h=150",
+      text: "The coordination system is incredibly accurate. It handles portion sizes and logistics constraints perfectly.",
       name: "Dr. Elena Volkov",
       role: "Food Logistics Researcher",
     },
     {
       text: "Integrating FoodLens into our campus dining services has reduced our edible waste by 40%.",
-      image: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=150&h=150",
       name: "Kevin Park",
       role: "University Facilities",
     },
@@ -580,7 +581,7 @@ const AppStore = () => (
               whileHover={{ scale: 1.1, rotate: 5 }}
               className="bg-white p-6 rounded-2xl shadow-cal border border-gray-100 flex items-center justify-center"
             >
-              <img src={icon} className="w-8 h-8 grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all" alt="" referrerPolicy="no-referrer" />
+              <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Partner</span>
             </motion.div>
           ))}
         </motion.div>
@@ -595,9 +596,9 @@ const FinalCTA = ({ onEnterApp }: { onEnterApp: () => void }) => (
     buttonText="Enter Portal"
     buttonOnClick={onEnterApp}
     items={[
-      "AI Food Analysis",
       "Logistics Network",
       "Redistribution Feed",
+      "Impact Reports",
       "Social Impact Tracking",
       "Secure Redistribution Analytics"
     ]}

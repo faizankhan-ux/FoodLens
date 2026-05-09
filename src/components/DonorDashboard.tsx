@@ -418,7 +418,7 @@ export const DonorDashboard = (props: any) => {
                     <header className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                       <div className="max-w-2xl">
                          <h3 className="text-5xl font-black tracking-tighter mb-4">Food Listings</h3>
-                         <p className="text-xl text-gray-400 font-medium tracking-tight">Manage surplus food availability, upload new batches for analysis, and coordinate with nearby NGOs.</p>
+                         <p className="text-xl text-gray-400 font-medium tracking-tight">Manage surplus food availability, analyze redistribution feasibility, and coordinate with nearby NGOs.</p>
                       </div>
                       <div className="flex gap-3">
                          <Button 
@@ -440,7 +440,7 @@ export const DonorDashboard = (props: any) => {
                                 </div>
                                 <div>
                                    <h4 className="text-sm font-black uppercase tracking-tight">AI Food Intelligence</h4>
-                                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Upload photo for automated logistics estimation</p>
+                                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Neural logistics analysis active</p>
                                 </div>
                              </div>
                              
@@ -463,21 +463,14 @@ export const DonorDashboard = (props: any) => {
                           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                             {foodListings.map((listing, i) => (
                              <Card key={listing.id || i} className="overflow-hidden group hover:shadow-2xl transition-all duration-500 border-none bg-gray-50/50">
-                               <div className="aspect-[16/10] overflow-hidden relative">
-                                  {listing.image_url ? (
-                                    <img 
-                                      src={listing.image_url} 
-                                      alt={listing.title} 
-                                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                                    />
-                                  ) : (
-                                    <div className="w-full h-full bg-gray-100 flex items-center justify-center text-gray-300">
-                                       <Soup size={48} />
-                                    </div>
-                                  )}
-                                  <div className="absolute top-4 left-4 flex gap-2">
-                                     <Badge variant="primary" className="bg-white/90 backdrop-blur-md border-none text-black">{listing.food_type}</Badge>
-                                     <Badge variant="success" className="bg-emerald-500 text-white border-none">{listing.status}</Badge>
+                               <div className="p-8 pb-4 flex items-center justify-between border-b border-gray-100">
+                                  <div className="flex gap-2">
+                                     <Badge variant="primary" className="bg-black text-white border-none text-[9px] font-black uppercase tracking-widest">{listing.food_type || 'Surplus'}</Badge>
+                                     <Badge className="bg-emerald-500 text-white border-none text-[9px] font-black uppercase tracking-widest">{listing.status}</Badge>
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    <Clock size={12} className="text-rose-500" />
+                                    <span className="text-[10px] font-black text-rose-500 uppercase tracking-widest">Expires: {listing.expiry_hours || '6'}h</span>
                                   </div>
                                </div>
                                

@@ -12,9 +12,9 @@ const faqs = [
       "Yes. We use enterprise-grade AES-256 encryption for all data storage. FoodLens is built with social impact and data privacy compliance in mind, ensuring your redistribution data is protected and verifiable.",
   },
   {
-    question: "How does the AI food analysis work?",
+    question: "How does the AI coordination system work?",
     answer:
-      "Our AI vision system analyzes food images to identify types, portion sizes, and logistics feasibility. This helps in matching surplus with the right NGO partners instantly.",
+      "Our AI coordination engine analyzes portion data, pickup times, and logistics urgency to identify feasibility instantly. This helps in matching surplus with the right NGO partners efficiently.",
   },
   {
     question: "Is FoodLens free for non-profits?",

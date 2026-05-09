@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 
 export const TestimonialsColumn = (props: {
   className?: string;
-  testimonials: { text: string; image: string; name: string; role: string }[];
+  testimonials: { text: string; name: string; role: string }[];
   duration?: number;
 }) => {
   return (
@@ -27,15 +27,10 @@ export const TestimonialsColumn = (props: {
               {props.testimonials.map(({ text, image, name, role }, i) => (
                 <div className="p-10 rounded-3xl border shadow-lg shadow-primary/10 max-w-xs w-full bg-white" key={i}>
                   <div className="text-gray-600 leading-relaxed">{text}</div>
-                  <div className="flex items-center gap-2 mt-5">
-                    <img
-                      width={40}
-                      height={40}
-                      src={image}
-                      alt={name}
-                      className="h-10 w-10 rounded-full grayscale"
-                      referrerPolicy="no-referrer"
-                    />
+                  <div className="flex items-center gap-4 mt-5">
+                    <div className="h-10 w-10 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-500 text-xs">
+                      {name.charAt(0)}
+                    </div>
                     <div className="flex flex-col">
                       <div className="font-bold tracking-tight leading-5 text-gray-900">{name}</div>
                       <div className="leading-5 text-gray-400 text-sm tracking-tight">{role}</div>
